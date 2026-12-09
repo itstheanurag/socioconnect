@@ -7,17 +7,12 @@ import FeatureCardHeader from "@/component/landing/features/feature-header";
 import FeatureLabel from "@/component/landing/features/label";
 
 const fadeInUp: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
+  hidden: { opacity: 0, y: 16, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-    },
+    scale: 1,
+    transition: { duration: 0.44, delay: 0.045, ease: [0.23, 1, 0.32, 1] },
   },
 };
 
@@ -26,17 +21,10 @@ export default function RedditCard() {
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        margin: "-60px",
-      }}
+      viewport={{ once: true, margin: "-60px" }}
       variants={fadeInUp}
-      className="group relative md:col-span-12 lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/90 p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-neutral-700 sm:p-8"
+      className="feature-card group flex flex-col justify-between overflow-hidden rounded-xl p-5 sm:p-6 md:col-span-3 lg:col-span-4"
     >
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-orange-500/6 blur-3xl transition-all duration-700 group-hover:bg-orange-500/10" />
-
-      {/* Header */}
       <FeatureCardHeader
         number={4}
         category="REDDIT"
@@ -48,14 +36,13 @@ export default function RedditCard() {
         }
         title={
           <>
-            Reach the right subreddit,{" "}
+            Right subreddit,{" "}
             <span className="font-serif font-normal italic text-rose-300">not just a feed.</span>
           </>
         }
-        description="Find the communities where your idea actually belongs."
+        description="Score community fit and rules before posting where the conversation belongs."
       />
 
-      {/* Community matching visualization */}
       <RedditCommunityFlow />
     </motion.div>
   );

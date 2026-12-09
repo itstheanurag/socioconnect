@@ -7,14 +7,12 @@ import FeatureLabel from "@/component/landing/features/label";
 import TelegramPublishFlow from "@/component/landing/features/animations/telegram-publish-flow";
 
 const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 16, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-    },
+    scale: 1,
+    transition: { duration: 0.44, delay: 0.085, ease: [0.23, 1, 0.32, 1] },
   },
 };
 
@@ -25,27 +23,24 @@ export default function TelegramCard() {
       whileInView="visible"
       viewport={{ once: true, margin: "-60px" }}
       variants={fadeInUp}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/90 p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-neutral-700 sm:p-7 md:col-span-6 lg:col-span-4"
+      className="feature-card group flex flex-col justify-between overflow-hidden rounded-xl p-5 sm:p-6 md:col-span-3 lg:col-span-4"
     >
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#24A1DE]/8 blur-3xl transition-all duration-700 group-hover:bg-[#24A1DE]/15" />
-
       <FeatureCardHeader
-        number={6}
+        number={5}
         category="TELEGRAM"
         label={
           <FeatureLabel
             icon={<TelegramIcon className="h-3.5 w-3.5 text-[#24A1DE]" />}
-            text="Bot Publishing Interface"
+            text="Bot Command"
           />
         }
         title={
           <>
             Publish from{" "}
-            <span className="font-serif font-normal italic text-rose-300">telegram.</span>
+            <span className="font-serif font-normal italic text-rose-300">Telegram.</span>
           </>
         }
-        description="Send your content and schedule it directly from Telegram."
+        description="Send a draft in chat and confirm your scheduled queue with one tap."
       />
 
       <TelegramPublishFlow />
