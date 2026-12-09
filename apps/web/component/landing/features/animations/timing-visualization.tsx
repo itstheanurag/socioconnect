@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   LinkedInIcon,
   RedditIcon,
@@ -15,193 +15,167 @@ const platforms = [
     icon: LinkedInIcon,
     color: "#0A66C2",
     time: "09:30",
-    start: 15,
-    width: 24,
+    reach: "+42% reach",
+    start: 14,
+    width: 26,
+    peakPercent: 27,
   },
   {
     name: "Reddit",
     icon: RedditIcon,
     color: "#FF4500",
     time: "14:00",
-    start: 38,
-    width: 23,
+    reach: "+38% upvotes",
+    start: 40,
+    width: 24,
+    peakPercent: 52,
   },
   {
     name: "Instagram",
     icon: InstagramIcon,
     color: "#E1306C",
     time: "18:30",
-    start: 63,
+    reach: "+51% saves",
+    start: 62,
     width: 24,
+    peakPercent: 74,
   },
   {
     name: "YouTube",
     icon: YouTubeIcon,
     color: "#FF0000",
     time: "20:00",
-    start: 72,
-    width: 20,
+    reach: "+29% CTR",
+    start: 74,
+    width: 22,
+    peakPercent: 85,
   },
-];
+] as const;
 
 const hours = ["06", "09", "12", "15", "18", "21"];
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 export default function TimingVisualization() {
-  return (
-    <div className="relative mt-8 flex min-h-[250px] items-center justify-center overflow-hidden">
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500/6 blur-3xl" />
+  const shouldReduceMotion = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
 
-      {/* Visualization */}
-      <div className="relative w-full max-w-[460px]">
-        {/* Time labels */}
-        <div className="mb-5 grid grid-cols-6">
+  useEffect(() => {
+    if (hovered || shouldReduceMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % platforms.length);
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, [hovered, shouldReduceMotion]);
+
+  const selected = platforms[activeIndex];
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="mt-5 flex h-[184px] flex-col justify-between py-1"
+    >
+      {/* Aligned Hour Ruler */}
+      <div className="grid grid-cols-[74px_1fr_38px] items-center gap-2 px-1.5">
+        <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-600">
+          Channel
+        </span>
+        <div className="grid grid-cols-6">
           {hours.map((hour) => (
-            <span key={hour} className="text-center font-mono text-[9px] text-neutral-600">
-              {hour}:00
+            <span
+              key={hour}
+              className="text-center font-mono text-[9px] text-neutral-600 tabular-nums"
+            >
+              {hour}
             </span>
           ))}
         </div>
+        <span className="text-right font-mono text-[9px] uppercase tracking-wider text-neutral-600">
+          Peak
+        </span>
+      </div>
 
-        {/* Activity area */}
-        <div className="relative">
-          {/* Vertical grid */}
-          <div className="pointer-events-none absolute inset-0 grid grid-cols-6">
-            {hours.map((hour) => (
-              <div key={hour} className="border-l border-neutral-800/60 last:border-r" />
-            ))}
-          </div>
+      {/* Lanes + Synchronized GPU Playhead */}
+      <div className="relative flex flex-1 flex-col justify-center gap-1.5 py-1">
+        <div className="pointer-events-none absolute inset-0 grid grid-cols-[74px_1fr_38px] gap-2 px-1.5">
+          <div />
+          <div className="relative overflow-hidden">
+            <div className="absolute inset-0 grid grid-cols-6">
+              {hours.map((hour) => (
+                <div key={hour} className="border-l border-white/[0.04] last:border-r" />
+              ))}
+            </div>
 
-          {/* Moving current-time indicator */}
-          <motion.div
-            initial={{ left: "0%" }}
-            animate={{
-              left: ["0%", "100%", "0%"],
-            }}
-            transition={{
-              duration: 10,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            className="pointer-events-none absolute -top-3 bottom-0 z-20 w-px bg-rose-400/50"
-          >
+            {/* GPU Playhead snapping onto active channel peak */}
             <motion.div
-              animate={{
-                scale: [0.8, 1.15, 0.8],
-                opacity: [0.4, 1, 0.4],
-              }}
+              animate={{ x: `${selected.peakPercent}%` }}
               transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: "easeInOut",
+                duration: shouldReduceMotion ? 0 : 0.55,
+                ease: EASE_OUT,
               }}
-              className="absolute -left-[3px] top-0 h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.8)]"
-            />
-          </motion.div>
-
-          {/* Platform activity */}
-          <div className="relative space-y-5">
-            {platforms.map((platform, index) => {
-              const Icon = platform.icon;
-
-              return (
-                <div
-                  key={platform.name}
-                  className="relative grid grid-cols-[82px_1fr] items-center gap-3"
-                >
-                  {/* Platform */}
-                  <div className="flex items-center gap-1.5">
-                    <Icon className="h-3 w-3 shrink-0" />
-
-                    <span className="truncate text-[10px] text-neutral-400">{platform.name}</span>
-                  </div>
-
-                  {/* Activity lane */}
-                  <div className="relative h-8">
-                    {/* Base line */}
-                    <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-neutral-800" />
-
-                    {/* Active window */}
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        scaleX: 0.6,
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        scaleX: 1,
-                      }}
-                      viewport={{ once: true }}
-                      transition={{
-                        delay: 0.2 + index * 0.15,
-                        duration: 0.8,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="absolute top-1/2 h-[3px] -translate-y-1/2 origin-left rounded-full"
-                      style={{
-                        left: `${platform.start}%`,
-                        width: `${platform.width}%`,
-                        backgroundColor: platform.color,
-                        boxShadow: `0 0 12px ${platform.color}80`,
-                      }}
-                    >
-                      {/* Peak */}
-                      <motion.div
-                        animate={{
-                          scale: [0.8, 1.3, 0.8],
-                          opacity: [0.4, 1, 0.4],
-                        }}
-                        transition={{
-                          duration: 2,
-                          delay: index * 0.35,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                        className="absolute right-[35%] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full"
-                        style={{
-                          backgroundColor: platform.color,
-                          boxShadow: `0 0 12px ${platform.color}`,
-                        }}
-                      />
-                    </motion.div>
-
-                    {/* Peak time */}
-                    <motion.span
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        delay: 0.7 + index * 0.12,
-                      }}
-                      className="absolute -top-3 right-0 font-mono text-[8px] text-neutral-600"
-                    >
-                      {platform.time}
-                    </motion.span>
-                  </div>
-                </div>
-              );
-            })}
+              className="pointer-events-none absolute inset-0"
+            >
+              <div className="relative h-full w-px bg-rose-400/70">
+                <span className="absolute -left-[2.5px] top-0 h-1.5 w-1.5 bg-rose-400" />
+              </div>
+            </motion.div>
           </div>
+          <div />
         </div>
 
-        {/* Bottom message */}
-        <motion.div
-          initial={{ opacity: 0, y: 5 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.8 }}
-          className="mt-8 flex items-center justify-center gap-2"
-        >
-          <span className="h-px w-8 bg-neutral-800" />
+        {platforms.map((platform, index) => {
+          const Icon = platform.icon;
+          const isSelected = index === activeIndex;
 
-          <span className="text-[10px] text-neutral-600">audience active</span>
+          return (
+            <button
+              key={platform.name}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              onMouseEnter={() => setActiveIndex(index)}
+              className={`relative z-10 grid w-full grid-cols-[74px_1fr_38px] items-center gap-2 rounded-md border px-1.5 py-1.5 text-left transition-[background-color,border-color,opacity] duration-150 cursor-pointer ${
+                isSelected
+                  ? "border-[#f0ece6]/[0.12] bg-[var(--surface-sunken)]/85 opacity-100"
+                  : "border-transparent opacity-65 hover:opacity-100"
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0" style={{ color: platform.color }}>
+                  <Icon className="h-3 w-3" />
+                </span>
+                <span className="truncate text-[11px] font-medium text-neutral-300">
+                  {platform.name}
+                </span>
+              </div>
 
-          <span className="text-[10px] text-neutral-400">×</span>
+              {/* Heat Window Track */}
+              <div className="relative h-3.5">
+                <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/[0.06]" />
+                <div
+                  className="absolute top-1/2 h-2.5 -translate-y-1/2 rounded-full transition-opacity duration-200"
+                  style={{
+                    left: `${platform.start}%`,
+                    width: `${platform.width}%`,
+                    background: `linear-gradient(90deg, ${platform.color}26, ${platform.color}CC 55%, ${platform.color}26)`,
+                    boxShadow: isSelected ? `0 0 14px ${platform.color}66` : undefined,
+                    opacity: isSelected ? 1 : 0.72,
+                  }}
+                >
+                  <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 bg-white/95" />
+                </div>
+              </div>
 
-          <span className="text-[10px] text-neutral-300">best moment</span>
-
-          <span className="h-px w-8 bg-neutral-800" />
-        </motion.div>
+              <span
+                className={`shrink-0 text-right font-mono text-[10px] tabular-nums whitespace-nowrap transition-colors duration-150 ${
+                  isSelected ? "font-semibold text-rose-300" : "text-neutral-500"
+                }`}
+              >
+                {platform.time}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
