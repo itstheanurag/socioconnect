@@ -2,23 +2,17 @@
 
 import { motion, type Variants } from "motion/react";
 import { Calendar } from "lucide-react";
-
 import FeatureLabel from "@/component/landing/features/label";
 import ScheduleDeck from "@/component/landing/features/animations/schedule-deck";
 import FeatureCardHeader from "@/component/landing/features/feature-header";
 
 const fadeInUp: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
+  hidden: { opacity: 0, y: 16, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-    },
+    scale: 1,
+    transition: { duration: 0.44, delay: 0, ease: [0.23, 1, 0.32, 1] },
   },
 };
 
@@ -27,17 +21,10 @@ export default function ScheduleCard() {
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        margin: "-60px",
-      }}
+      viewport={{ once: true, margin: "-60px" }}
       variants={fadeInUp}
-      className="group relative md:col-span-12 lg:col-span-7 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/90 p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-neutral-700 sm:p-8"
+      className="feature-card group flex flex-col justify-between overflow-hidden rounded-xl p-5 sm:p-6 md:col-span-3 lg:col-span-6"
     >
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-red-600/8 blur-3xl transition-all duration-700 group-hover:bg-red-600/12" />
-
-      {/* Shared header */}
       <FeatureCardHeader
         number={1}
         category="DISPATCH"
@@ -50,15 +37,12 @@ export default function ScheduleCard() {
         title={
           <>
             Say it once.{" "}
-            <span className="font-serif font-normal italic text-rose-300">
-              We&apos;ll deliver it on time.
-            </span>
+            <span className="font-serif font-normal italic text-rose-300">Deliver it on time.</span>
           </>
         }
-        description="One idea. Every platform. The right moment."
+        description="Queue one master post and dispatch tailored slots across every network."
       />
 
-      {/* Animation only — no card styling */}
       <ScheduleDeck />
     </motion.div>
   );
