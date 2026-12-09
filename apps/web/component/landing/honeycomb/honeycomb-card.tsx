@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PlatformConfig } from "@/component/icons/social-icons";
 import { SlotMeta } from "./types";
 
@@ -9,6 +9,7 @@ interface HoneycombCardProps {
   platform: PlatformConfig | null;
   sizeClass: string;
   isDimmed?: boolean;
+  tooltipPlacement?: "top" | "bottom";
   onHover?: (platform: PlatformConfig | null) => void;
 }
 
@@ -17,11 +18,15 @@ export function HoneycombCard({
   platform,
   sizeClass,
   isDimmed = false,
+  tooltipPlacement = "top",
   onHover,
 }: HoneycombCardProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const isBottomTooltip = tooltipPlacement === "bottom";
+
   return (
     <div
-      className={`relative flex items-center justify-center ${sizeClass}`}
+      className={`honeycomb-slot relative flex items-center justify-center ${sizeClass}`}
       style={{
         opacity: isDimmed ? 0.15 : slot.opacity,
         transition: "opacity 0.3s ease",
@@ -31,45 +36,50 @@ export function HoneycombCard({
         {platform ? (
           <motion.div
             key={platform.id}
-            initial={{ opacity: 0, scale: 0.6, rotate: -6 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: 0.6, rotate: 6 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, transform: "scale(0.92)" }}
+            animate={{ opacity: 1, transform: "scale(1)" }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, transform: "scale(0.92)" }}
             transition={{
-              duration: 0.45,
-              ease: [0.16, 1, 0.3, 1],
+              duration: 0.28,
+              ease: [0.23, 1, 0.32, 1],
             }}
-            whileHover={{ scale: 1.15, zIndex: 30 }}
-            onMouseEnter={() => onHover?.(platform)}
-            onMouseLeave={() => onHover?.(null)}
-            className="group relative flex h-full w-full cursor-pointer items-center justify-center rounded-2xl transition-all duration-300 backdrop-blur-md"
-            style={{
-              backgroundColor: "rgba(12, 12, 20, 0.8)",
-              borderColor: `rgba(255, 255, 255, ${slot.borderAlpha})`,
-              borderWidth: "1px",
-              borderStyle: "solid",
-              boxShadow: `0 4px 20px -2px ${platform.glowColor}`,
-            }}
+            className="h-full w-full"
           >
-            {/* Subtle inner glow */}
             <div
-              className="pointer-events-none absolute inset-0 rounded-2xl opacity-20 transition-opacity duration-300 group-hover:opacity-40"
+              onMouseEnter={() => onHover?.(platform)}
+              onMouseLeave={() => onHover?.(null)}
+              className="honeycomb-tile group relative flex h-full w-full cursor-pointer items-center justify-center rounded-xl backdrop-blur-md"
               style={{
-                background: `radial-gradient(circle at 50% 50%, ${platform.glowColor}, transparent 75%)`,
+                borderColor: `rgba(240, 236, 230, ${Math.min(0.22, slot.borderAlpha * 1.15)})`,
+                borderWidth: "1px",
+                borderStyle: "solid",
               }}
-            />
-
-            {/* Platform Icon */}
-            <div
-              className="relative z-10 flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-              style={{ color: platform.color }}
             >
-              {platform.icon({ className: "w-5 h-5 sm:w-6 sm:h-6" })}
+              {/* Origin-aware floating platform label */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-1/2 z-40 -translate-x-1/2 scale-95 whitespace-nowrap rounded-full border border-[#f0ece6]/[0.2] bg-[#171615]/95 px-2.5 py-0.5 font-mono text-[10px] font-medium text-neutral-100 opacity-0 shadow-lg transition-[opacity,transform] duration-150 ease-[var(--ease-out)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 ${
+                  isBottomTooltip
+                    ? "top-[calc(100%+7px)] origin-top -translate-y-1"
+                    : "bottom-[calc(100%+7px)] origin-bottom translate-y-1"
+                }`}
+              >
+                {platform.name}
+              </span>
+
+              {/* Platform Icon */}
+              <div
+                className="honeycomb-icon relative z-10 flex items-center justify-center"
+                style={{ color: platform.color }}
+              >
+                {platform.icon({ className: "w-5 h-5 sm:w-6 sm:h-6" })}
+              </div>
             </div>
           </motion.div>
         ) : (
           <div
             key="empty"
-            className="flex h-full w-full items-center justify-center rounded-2xl"
+            className="flex h-full w-full items-center justify-center rounded-xl"
             style={{
               backgroundColor: "rgba(255, 255, 255, 0.008)",
             }}

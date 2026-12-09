@@ -36,7 +36,7 @@ export default function HoneycombGrid({
     >
       {/* Radial vignette */}
       <div
-        className="relative flex max-w-6xl flex-col items-center justify-center overflow-visible p-2 sm:p-4"
+        className="relative flex max-w-6xl flex-col items-center justify-center overflow-visible px-2 pb-3 pt-6 sm:px-4 sm:pb-4 sm:pt-7"
         style={{
           maskImage:
             "radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0,0,0,1) 38%, rgba(0,0,0,0.85) 62%, rgba(0,0,0,0.2) 88%, transparent 100%)",
@@ -75,6 +75,7 @@ export default function HoneycombGrid({
                       platform={currentPlatform}
                       sizeClass={sizeClass}
                       isDimmed={isDimmed}
+                      tooltipPlacement={row === 0 ? "bottom" : "top"}
                       onHover={onHoverPlatform}
                     />
                   );

@@ -1,19 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion, type Variants } from "motion/react";
+import { motion } from "motion/react";
 import { PlatformConfig } from "@/component/icons/social-icons";
 import { HoneycombGrid, GridRowConfig } from "@/component/landing/honeycomb";
 import { CheckCircle2 } from "lucide-react";
-
-const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
+import { SectionHeader } from "@/component/landing/section-header";
 
 const PLATFORM_GRID_ROWS: GridRowConfig[] = [
   { row: 0, count: 7, offset: false },
@@ -37,68 +29,74 @@ export default function Platforms() {
   const [hoveredPlatform, setHoveredPlatform] = useState<PlatformConfig | null>(null);
 
   return (
-    <section
-      id="platforms"
-      className="relative w-full overflow-hidden border-t border-neutral-800 bg-neutral-950 px-4 py-20 text-neutral-200 sm:px-6 sm:py-24 lg:px-8"
-    >
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-600/[0.035] blur-[150px]"
-        aria-hidden="true"
-      />
+    <section id="platforms" className="relative w-full overflow-hidden bg-[var(--surface-canvas)] text-neutral-200">
+      {/* Padded Editorial Header + Sharp Dashed Category Bar */}
+      <div className="px-5 pt-14 pb-8 sm:px-8 sm:pt-18 lg:px-10">
+        <SectionHeader
+          eyebrow="Native distribution matrix"
+          title={
+            <>
+              Wherever they gather.
+              <span className="block font-serif font-normal italic text-rose-300">
+                Already there.
+              </span>
+            </>
+          }
+          description="43 native integrations. One draft, formatted for each room."
+        />
 
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={fadeInUp}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 px-3.5 py-1.5 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-            <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-300">
-              Native distribution matrix
-            </span>
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-lg border border-[#f0ece6]/[0.16] bg-[var(--surface-card)] p-1">
+            {CATEGORIES.map((category) => {
+              const isSelected = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`rounded-md px-3.5 py-1.5 text-[11px] font-medium transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70 cursor-pointer ${
+                    isSelected
+                      ? "bg-[var(--surface-highlight)] text-neutral-100 border border-[#f0ece6]/[0.16]"
+                      : "border border-transparent text-neutral-500 hover:text-neutral-200"
+                  }`}
+                >
+                  {category.label}
+                </button>
+              );
+            })}
           </div>
+        </div>
+      </div>
 
-          <h2 className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-neutral-100 sm:text-5xl">
-            Wherever they gather.
-            <span className="block font-serif font-normal italic text-rose-300">
-              Already there.
+      {/* Flush Edge-to-Edge Matrix Stage */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.44, ease: [0.23, 1, 0.32, 1] }}
+        className="relative overflow-hidden dash-frame border-t bg-[var(--surface-sunken)] px-4 py-8 sm:px-8 sm:py-10"
+      >
+        {/* Top telemetry strip */}
+        <div className="relative z-10 mb-4 flex items-center justify-between border-b border-[#f0ece6]/[0.12] pb-3.5 font-mono text-[10px] uppercase tracking-[0.16em]">
+          {hoveredPlatform ? (
+            <span className="flex min-w-0 items-center gap-2 text-neutral-200">
+              <span className="truncate font-semibold">{hoveredPlatform.name}</span>
+              <span className="text-neutral-600">·</span>
+              <span className="text-neutral-400">{hoveredPlatform.category}</span>
+              <span className="hidden items-center gap-1 text-emerald-400 sm:inline-flex">
+                <CheckCircle2 className="h-3 w-3" /> Native
+              </span>
             </span>
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed text-neutral-400 sm:text-base">
-            43 native integrations. One draft, formatted for each room.
-          </p>
-        </motion.div>
-
-        <div className="mb-8 mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:mb-10">
-          {CATEGORIES.map((category) => {
-            const isSelected = selectedCategory === category.id;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70 ${
-                  isSelected
-                    ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                    : "border-neutral-800 bg-neutral-950/60 text-neutral-500 hover:border-neutral-700 hover:text-neutral-300"
-                }`}
-              >
-                {category.label}
-              </button>
-            );
-          })}
+          ) : (
+            <span className="text-neutral-500">43 native integrations</span>
+          )}
+          <span className="flex shrink-0 items-center gap-1.5 text-emerald-400">
+            <span className="signal-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Live matrix
+          </span>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div className="relative z-10">
           <HoneycombGrid
             rows={PLATFORM_GRID_ROWS}
             intervalMs={1500}
@@ -106,30 +104,8 @@ export default function Platforms() {
             selectedCategory={selectedCategory}
             onHoverPlatform={setHoveredPlatform}
           />
-        </motion.div>
-
-        <div className="mt-6 flex min-h-[36px] items-center justify-center">
-          {hoveredPlatform ? (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 rounded-2xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs text-neutral-300"
-            >
-              <span className="font-semibold text-neutral-100">{hoveredPlatform.name}</span>
-              <span className="text-neutral-600">•</span>
-              <span className="capitalize">{hoveredPlatform.category}</span>
-              <span className="text-neutral-600">•</span>
-              <span className="flex items-center gap-1 text-emerald-400">
-                <CheckCircle2 className="h-3 w-3" /> Native support
-              </span>
-            </motion.div>
-          ) : (
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-600">
-              Hover a network to inspect support
-            </span>
-          )}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
