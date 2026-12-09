@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/context/auth-context";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
+import { BezelFrame } from "@/component/ui/bezel-frame";
 
 export function TopBar() {
   const { user, logout } = useAuth();
@@ -97,38 +98,46 @@ export function TopBar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-80 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl p-3 z-50 text-neutral-200 backdrop-blur-2xl space-y-2"
+                className="absolute right-0 mt-2 w-80 z-50"
               >
-                <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-                  <span className="text-xs font-semibold text-neutral-100">Notifications</span>
-                  <span className="text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">
-                    3 New
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 text-xs">
-                  <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
-                    <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                      <Sparkles className="w-3 h-3" />
-                      <span>Telegram Bot active</span>
-                    </div>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">
-                      @socioconnect_bot synced 18 queued messages across 2 communities.
-                    </p>
-                    <span className="text-[10px] text-neutral-500 font-mono">5m ago</span>
+                <BezelFrame
+                  rounded="2xl"
+                  size="sm"
+                  surface="glass"
+                  accent="neutral"
+                  innerClassName="bg-neutral-900/95 border border-white/[0.08] p-3 text-neutral-200 space-y-2"
+                >
+                  <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
+                    <span className="text-xs font-semibold text-neutral-100">Notifications</span>
+                    <span className="text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">
+                      3 New
+                    </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
-                    <div className="flex items-center gap-1.5 text-sky-400 font-medium">
-                      <ExternalLink className="w-3 h-3" />
-                      <span>Post Published</span>
+                  <div className="space-y-1.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
+                      <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                        <Sparkles className="w-3 h-3" />
+                        <span>Telegram Bot active</span>
+                      </div>
+                      <p className="text-[11px] text-neutral-400 mt-0.5">
+                        @socioconnect_bot synced 18 queued messages across 2 communities.
+                      </p>
+                      <span className="text-[10px] text-neutral-500 font-mono">5m ago</span>
                     </div>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">
-                      &ldquo;Design System Showcase&rdquo; published to Instagram &amp; LinkedIn.
-                    </p>
-                    <span className="text-[10px] text-neutral-500 font-mono">1h ago</span>
+
+                    <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
+                      <div className="flex items-center gap-1.5 text-sky-400 font-medium">
+                        <ExternalLink className="w-3 h-3" />
+                        <span>Post Published</span>
+                      </div>
+                      <p className="text-[11px] text-neutral-400 mt-0.5">
+                        &ldquo;Design System Showcase&rdquo; published to Instagram &amp; LinkedIn.
+                      </p>
+                      <span className="text-[10px] text-neutral-500 font-mono">1h ago</span>
+                    </div>
                   </div>
-                </div>
+                </BezelFrame>
               </motion.div>
             )}
           </AnimatePresence>
@@ -177,48 +186,56 @@ export function TopBar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-64 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl p-2.5 z-50 text-neutral-200 backdrop-blur-2xl"
+                className="absolute right-0 mt-2 w-64 z-50"
               >
-                <div className="flex items-center gap-3 px-3 py-2.5 border-b border-neutral-800 mb-1">
-                  {userAvatar && !avatarError ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={userAvatar}
-                      alt={userName}
-                      referrerPolicy="no-referrer"
-                      className="w-9 h-9 rounded-xl object-cover ring-1 ring-rose-500/40 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-rose-500 to-red-600 text-neutral-100 flex items-center justify-center text-sm font-bold font-display shrink-0">
-                      {userInitial}
+                <BezelFrame
+                  rounded="2xl"
+                  size="sm"
+                  surface="glass"
+                  accent="neutral"
+                  innerClassName="bg-neutral-900/95 border border-white/[0.08] p-2.5 text-neutral-200"
+                >
+                  <div className="flex items-center gap-3 px-3 py-2.5 border-b border-neutral-800 mb-1">
+                    {userAvatar && !avatarError ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={userAvatar}
+                        alt={userName}
+                        referrerPolicy="no-referrer"
+                        className="w-9 h-9 rounded-xl object-cover ring-1 ring-rose-500/40 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-rose-500 to-red-600 text-neutral-100 flex items-center justify-center text-sm font-bold font-display shrink-0">
+                        {userInitial}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-neutral-100 truncate">{userName}</p>
+                      <p className="text-[11px] font-mono text-neutral-400 truncate">{userEmail}</p>
                     </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-neutral-100 truncate">{userName}</p>
-                    <p className="text-[11px] font-mono text-neutral-400 truncate">{userEmail}</p>
                   </div>
-                </div>
 
-                <Link
-                  href="/"
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-neutral-300 hover:text-neutral-100 hover:bg-neutral-800/70 transition-colors"
-                  onClick={() => setUserMenuOpen(false)}
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
-                  <span>Landing Page</span>
-                </Link>
+                  <Link
+                    href="/"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-neutral-300 hover:text-neutral-100 hover:bg-neutral-800/70 transition-colors"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+                    <span>Landing Page</span>
+                  </Link>
 
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setUserMenuOpen(false);
-                    await logout();
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setUserMenuOpen(false);
+                      await logout();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </BezelFrame>
               </motion.div>
             )}
           </AnimatePresence>

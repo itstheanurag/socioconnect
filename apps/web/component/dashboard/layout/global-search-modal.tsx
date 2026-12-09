@@ -5,6 +5,7 @@ import { Search, X, FileText, Bot, Radio, Users, ArrowRight } from "lucide-react
 import { motion, AnimatePresence } from "motion/react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
 import { PlatformIcon } from "@/component/dashboard/ui/platform-icon";
+import { BezelFrame } from "@/component/ui/bezel-frame";
 
 export function GlobalSearchModal() {
   const {
@@ -72,8 +73,15 @@ export function GlobalSearchModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-3xl border border-neutral-800 bg-neutral-900 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-neutral-200"
+            className="w-full max-w-2xl"
           >
+            <BezelFrame
+              rounded="3xl"
+              size="md"
+              surface="glass"
+              accent="rose"
+              innerClassName="border border-white/[0.08] bg-neutral-900/95 overflow-hidden flex flex-col max-h-[80vh] text-neutral-200"
+            >
             {/* Search Header */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-neutral-800 bg-neutral-950/40">
               <Search className="w-5 h-5 text-rose-400 shrink-0" />
@@ -261,6 +269,7 @@ export function GlobalSearchModal() {
                   </div>
                 )}
             </div>
+            </BezelFrame>
           </motion.div>
         </motion.div>
       )}

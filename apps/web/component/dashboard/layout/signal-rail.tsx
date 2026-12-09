@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Radio } from "lucide-react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
 import { getAccounts, getCurrentWorkspace, getQuotaSummary } from "@/lib/api-client";
+import { BezelFrame } from "@/component/ui/bezel-frame";
 
 export function SignalRail() {
   const { posts, setCurrentSection } = useDashboard();
@@ -39,7 +40,14 @@ export function SignalRail() {
   }, []);
 
   return (
-    <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 px-4 py-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+    <BezelFrame
+      rounded="2xl"
+      size="sm"
+      surface="card"
+      accent="neutral"
+      className="mb-6"
+      innerClassName="flex flex-col gap-3 border border-neutral-800/90 bg-neutral-900/55 px-4 py-2.5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between"
+    >
       <div className="flex min-w-0 items-center gap-3">
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className="signal-live-dot absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
@@ -83,7 +91,7 @@ export function SignalRail() {
           <ArrowUpRight className="h-3 w-3 text-neutral-500" />
         </button>
       </div>
-    </div>
+    </BezelFrame>
   );
 }
 
