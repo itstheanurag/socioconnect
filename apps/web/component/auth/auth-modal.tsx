@@ -40,26 +40,24 @@ export default function AuthModal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
             onClick={() => !isAuthenticating && closeAuthModal()}
-            className="fixed inset-0 bg-neutral-950/80 backdrop-blur-md"
+            className="fixed inset-0 bg-[#171615]/82 backdrop-blur-md"
             aria-hidden="true"
           />
 
-          {/* Modal Container */}
+          {/* Sharp Architectural Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 16 }}
-            transition={{ type: "spring", stiffness: 380, damping: 28 }}
-            className="relative w-full max-w-md my-8 overflow-hidden rounded-3xl bg-neutral-900 border border-neutral-800 shadow-2xl backdrop-blur-2xl text-neutral-200 z-10"
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="relative w-full max-w-md my-8 z-10 rounded-xl border border-[#f0ece6]/[0.18] bg-[var(--surface-card)] text-neutral-200 shadow-2xl overflow-hidden"
             role="dialog"
             aria-modal="true"
           >
-            {/* Top ambient highlight line */}
-            <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-rose-500/40 to-transparent" />
+            <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-rose-500/45 to-transparent" />
 
-            {/* Inner background glow */}
             <div
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-rose-600/10 rounded-full blur-[90px] -z-10"
               aria-hidden="true"
@@ -70,14 +68,13 @@ export default function AuthModal() {
               type="button"
               disabled={isAuthenticating}
               onClick={closeAuthModal}
-              className="absolute top-4 right-4 p-2 rounded-full text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="absolute top-4 right-4 rounded-lg p-2 text-neutral-400 hover:text-neutral-100 hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="p-6 sm:p-8">
-              {/* Title & Description */}
               <div className="text-center mb-8">
                 <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-neutral-100 pt-3">
                   Welcome to Socio
@@ -88,16 +85,12 @@ export default function AuthModal() {
                 </p>
               </div>
 
-              {/* Primary OAuth Action */}
               <div className="space-y-4">
-                <motion.button
+                <button
                   type="button"
                   disabled={isAuthenticating}
                   onClick={loginWithGoogle}
-                  whileHover={{ scale: isAuthenticating ? 1 : 1.015 }}
-                  whileTap={{ scale: isAuthenticating ? 1 : 0.985 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                  className="group relative w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-2xl bg-neutral-100 text-neutral-900 font-medium text-sm shadow-md hover:bg-neutral-200 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed overflow-hidden"
+                  className="group relative w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-full bg-neutral-100 text-neutral-900 font-medium text-sm shadow-md hover:bg-neutral-200 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.985] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {isAuthenticating ? (
                     <>
@@ -112,7 +105,7 @@ export default function AuthModal() {
                       <span className="font-semibold text-neutral-900">Continue with Google</span>
                     </>
                   )}
-                </motion.button>
+                </button>
 
                 <p className="text-center text-[11px] text-neutral-500">
                   Google OAuth 2.0 authentication with zero password storage.
@@ -129,8 +122,7 @@ export default function AuthModal() {
                 </div>
               </div>
 
-              {/* Security & Privacy Badges */}
-              <div className="mt-8 pt-6 border-t border-neutral-800 flex items-center justify-center gap-2 text-xs text-neutral-400">
+              <div className="mt-8 pt-6 border-t border-[#f0ece6]/[0.1] flex items-center justify-center gap-2 text-xs text-neutral-400">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Encrypted OAuth Sessions &amp; Zero Platform Credentials Storage</span>
               </div>

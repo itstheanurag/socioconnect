@@ -5,6 +5,8 @@ import Platforms from "@/component/landing/platforms";
 import UseCases from "@/component/landing/use-cases";
 import Footer from "@/component/landing/footer";
 import Cta from "@/component/landing/cta";
+import { LandingMotionProvider } from "@/component/landing/landing-motion-provider";
+import { FramedPageShell, HatchedDivider } from "@/component/landing/framed-shell";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://socioconnect.app";
 
@@ -61,22 +63,31 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen w-full bg-neutral-950 text-neutral-100 flex flex-col selection:bg-rose-500 selection:text-neutral-100">
-      {/* Search Engine Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <LandingMotionProvider>
+      <div className="relative min-h-screen w-full bg-[var(--surface-canvas)] text-[#ede9e3] flex flex-col selection:bg-rose-500 selection:text-neutral-100">
+        {/* Search Engine Structured Data */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      <Navbar />
-      <main className="flex-1 w-full">
-        <Hero />
-        <Features />
-        <Platforms />
-        <UseCases />
-        <Cta />
-      </main>
-      <Footer />
-    </div>
+        <Navbar />
+        <main className="flex-1 w-full">
+          <Hero />
+          <FramedPageShell>
+            <HatchedDivider hideTopBorder label="01 · ENGINE" />
+            <Features />
+            <HatchedDivider label="02 · NETWORKS" />
+            <Platforms />
+            <HatchedDivider label="03 · WORKFLOWS" />
+            <UseCases />
+            <HatchedDivider label="04 · LAUNCH" />
+            <Cta />
+            <HatchedDivider />
+            <Footer />
+          </FramedPageShell>
+        </main>
+      </div>
+    </LandingMotionProvider>
   );
 }
