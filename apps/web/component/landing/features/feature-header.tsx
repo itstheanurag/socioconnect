@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import React from "react";
 
 type FeatureCardHeaderProps = {
   number: number;
@@ -15,29 +15,27 @@ export default function FeatureCardHeader({
   label,
   title,
   description,
-  className,
+  className = "",
 }: FeatureCardHeaderProps) {
   return (
-    <header className={cn("relative z-10", className)}>
+    <header className={`relative z-10 ${className}`}>
       {/* Header Meta */}
-      <div className="mb-5 flex min-h-7 items-center justify-between gap-4">
-        {/* Feature Label */}
+      <div className="mb-3 flex min-h-6 items-center justify-between gap-3">
         <div className="min-w-0">{label}</div>
 
-        {/* Feature Number */}
-        <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
           {String(number).padStart(2, "0")} / {category}
         </span>
       </div>
 
       {/* Title */}
-      <h3 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-neutral-100 sm:text-3xl">
+      <h3 className="font-display text-lg font-bold leading-[1.2] tracking-[-0.02em] text-neutral-100 sm:text-[1.25rem]">
         {title}
       </h3>
 
       {/* Description */}
       {description && (
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+        <p className="mt-1.5 text-xs leading-relaxed text-neutral-400 sm:text-[13px]">
           {description}
         </p>
       )}

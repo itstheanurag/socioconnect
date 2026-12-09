@@ -4,39 +4,31 @@ import {
   FeaturesHeader,
   ScheduleCard,
   TimingCard,
-  DistributionCard,
+  ThreadsCard,
   RedditCard,
+  TelegramCard,
+  PlatformAwareCard,
+  DistributionCard,
 } from "@/component/landing/features/index";
 
 export default function Features() {
   return (
-    <section
-      id="features"
-      className="relative w-full py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-neutral-950 text-neutral-200 overflow-hidden"
-    >
-      {/* Subtle Background Glow Accent */}
-      <div
-        className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-rose-600/5 rounded-full blur-[140px] -z-10"
-        aria-hidden="true"
-      />
-
-      <div className="max-w-7xl mx-auto">
-        {/* Core Philosophy Header */}
+    <section id="features" className="relative w-full bg-[var(--surface-canvas)] text-neutral-200">
+      {/* Padded Editorial Header */}
+      <div className="px-5 pt-14 pb-10 sm:px-8 sm:pt-18 sm:pb-12 lg:px-10">
         <FeaturesHeader />
+      </div>
 
-        {/* Asymmetric Card Grid Composition */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
-          {/* Card 1: Schedule Everything (Span 7) */}
+      {/* Solid Softly-Rounded 7-Card Grid */}
+      <div className="px-5 pb-12 sm:px-8 sm:pb-16 lg:px-10">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
           <ScheduleCard />
-
-          {/* Card 2: Timing Matters (Span 5) */}
           <TimingCard />
-
-          {/* Card 3: One Idea Many Platforms (Span 8) */}
-          <DistributionCard />
-
-          {/* Card 4: Reddit Communities (Span 4) */}
+          <ThreadsCard />
           <RedditCard />
+          <TelegramCard />
+          <PlatformAwareCard />
+          <DistributionCard />
         </div>
       </div>
     </section>

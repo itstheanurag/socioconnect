@@ -10,7 +10,7 @@ export default function FeatureLabel({ icon, text, className }: FeatureLabelProp
   return (
     <div
       className={cn(
-        "mb-4 inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-300",
+        "inline-flex items-center gap-1.5 rounded-full border border-[#f0ece6]/[0.12] bg-[var(--surface-elevated)] px-3 py-1 text-[11px] font-medium text-neutral-300",
         className,
       )}
     >
