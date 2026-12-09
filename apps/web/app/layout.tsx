@@ -34,7 +34,7 @@ const caveat = Caveat({
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://socioconnect.app";
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#171615",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -119,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-neutral-950 text-neutral-200 font-sans"
+        className="min-h-full flex flex-col bg-[var(--surface-canvas)] text-[#ede9e3] font-sans"
       >
         <NotificationProvider>
           <AuthProvider>
