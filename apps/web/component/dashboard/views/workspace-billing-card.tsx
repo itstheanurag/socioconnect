@@ -169,17 +169,17 @@ export function WorkspaceBillingCard({ workspaceName, role }: WorkspaceBillingCa
 
   if (loading) {
     return (
-      <div className="signal-card flex items-center justify-center rounded-3xl py-16">
-        <Loader2 className="h-5 w-5 animate-spin text-rose-400" />
+      <div className="signal-card flex items-center justify-center rounded-xl py-16">
+        <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />
       </div>
     );
   }
 
   if (!subscription) {
     return (
-      <div className="signal-card rounded-3xl p-5">
+      <div className="signal-card rounded-xl p-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-          <CreditCard className="h-4 w-4 text-rose-300" />
+          <CreditCard className="h-4 w-4 text-neutral-400" />
           Workspace plan
         </h2>
         <p className="mt-2 text-xs text-neutral-400">
@@ -193,78 +193,59 @@ export function WorkspaceBillingCard({ workspaceName, role }: WorkspaceBillingCa
   const paidPlans = plans.filter((plan) => plan.tier !== "free");
 
   return (
-    <div className="signal-card overflow-hidden rounded-3xl shadow-xl">
-      <div className="flex flex-col gap-3 border-b border-neutral-800/80 p-5 sm:flex-row sm:items-start sm:justify-between">
+    <div className="signal-card overflow-hidden rounded-xl">
+      {/* Header */}
+      <div className="flex flex-col gap-3 border-b border-[#f0ece6]/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-rose-300" />
-            <h2 className="text-sm font-semibold text-neutral-100">Workspace plan</h2>
-            <span className="rounded-full border border-neutral-800 bg-neutral-950 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+            <CreditCard className="h-4 w-4 text-neutral-400" />
+            <h2 className="font-display text-sm font-semibold text-neutral-100">Workspace plan</h2>
+            <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-400">
               {workspaceName}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-neutral-500">
+          <p className="mt-1 text-xs text-neutral-500">
             Plan, usage allowances, and billing apply to everyone in this workspace.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-emerald-300">
-            <ShieldCheck className="h-3 w-3" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             {subscription.status}
           </span>
-          <span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-sky-300">
+          <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200">
             {TIER_LABELS[activeTier] ?? activeTier}
           </span>
         </div>
       </div>
 
-      <div className="grid gap-5 p-5 lg:grid-cols-[1fr_1.25fr]">
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-3">
-            <div className="flex items-baseline justify-between">
-              <span className="font-display text-2xl font-bold tracking-tight text-neutral-100">
+      {/* Current Plan & 3-Column Usage Strip */}
+      <div className="border-b border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)]/40 p-5 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-display text-xl font-bold tracking-tight text-neutral-100">
                 {TIER_LABELS[activeTier] ?? activeTier}
               </span>
-              <span className="font-mono text-[10px] text-neutral-500">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
                 {subscription.billingInterval}
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-neutral-500">
+            <p className="mt-0.5 text-xs text-neutral-500">
               {subscription.cancelAtPeriodEnd
                 ? `Cancels on ${formatDate(subscription.currentPeriodEnd)}`
                 : `Renews on ${formatDate(subscription.currentPeriodEnd)}`}
             </p>
-
-            <div className="mt-4 space-y-3">
-              <UsageBar
-                label="Monthly drops"
-                used={subscription.usage.monthlyDropsUsed}
-                max={subscription.limits.maxMonthlyDrops}
-                tone="bg-linear-to-r from-rose-500 to-rose-300"
-              />
-              <UsageBar
-                label="AI credits"
-                used={subscription.usage.aiCreditsUsed}
-                max={subscription.limits.maxAiCredits}
-                tone="bg-linear-to-r from-sky-400 to-sky-300"
-              />
-              <UsageBar
-                label="Channels"
-                used={subscription.usage.channelsUsed}
-                max={subscription.limits.maxChannels}
-                tone="bg-linear-to-r from-emerald-400 to-emerald-300"
-              />
-            </div>
           </div>
 
           {canManage && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => void handlePortal()}
                 disabled={busy !== null || !subscription.hasBillingAccount}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-[11px] font-semibold text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-[#f0ece6]/[0.2] hover:text-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 {busy === "portal" ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -280,7 +261,7 @@ export function WorkspaceBillingCard({ workspaceName, role }: WorkspaceBillingCa
                     type="button"
                     onClick={() => void handleResume()}
                     disabled={busy !== null}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/15 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.12] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-medium text-neutral-100 transition-colors hover:border-[#f0ece6]/[0.24] disabled:opacity-40 cursor-pointer"
                   >
                     {busy === "resume" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -294,7 +275,7 @@ export function WorkspaceBillingCard({ workspaceName, role }: WorkspaceBillingCa
                     type="button"
                     onClick={() => void handleCancel()}
                     disabled={busy !== null}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-[11px] font-semibold text-neutral-400 transition-colors hover:border-rose-500/30 hover:text-rose-200 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:border-red-500/30 hover:text-red-300 disabled:opacity-40 cursor-pointer"
                   >
                     {busy === "cancel" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -306,133 +287,182 @@ export function WorkspaceBillingCard({ workspaceName, role }: WorkspaceBillingCa
                 ))}
             </div>
           )}
-
-          {canManage && invoices.length > 0 && (
-            <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-3">
-              <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
-                <Receipt className="h-3 w-3" /> Recent invoices
-              </div>
-              <div className="mt-2 space-y-1.5">
-                {invoices.slice(0, 3).map((invoice) => (
-                  <a
-                    key={invoice.id}
-                    href={invoice.hostedInvoiceUrl ?? invoice.invoicePdfUrl ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-lg px-1 py-1 text-[11px] text-neutral-400 transition-colors hover:text-neutral-100"
-                  >
-                    <span className="truncate font-mono text-[10px]">{invoice.invoiceNumber}</span>
-                    <span className="signal-tabular shrink-0">
-                      {formatMoney(invoice.amountPaidDollars)}{" "}
-                      <span className="text-neutral-600">· {invoice.status}</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
-        <div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-neutral-500">
-              <Sparkles className="h-3 w-3 text-rose-300" /> Available plans
+        {/* Balanced 3-Column Usage Meters */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-card)] p-3.5">
+            <UsageBar
+              label="Monthly drops"
+              used={subscription.usage.monthlyDropsUsed}
+              max={subscription.limits.maxMonthlyDrops}
+              tone="bg-[#ede9e3]/75"
+            />
+          </div>
+          <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-card)] p-3.5">
+            <UsageBar
+              label="AI credits"
+              used={subscription.usage.aiCreditsUsed}
+              max={subscription.limits.maxAiCredits}
+              tone="bg-[#ede9e3]/60"
+            />
+          </div>
+          <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-card)] p-3.5">
+            <UsageBar
+              label="Channels"
+              used={subscription.usage.channelsUsed}
+              max={subscription.limits.maxChannels}
+              tone="bg-[#ede9e3]/60"
+            />
+          </div>
+        </div>
+
+        {canManage && invoices.length > 0 && (
+          <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-card)] p-3.5">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+              <Receipt className="h-3 w-3" /> Recent invoices
             </div>
-            <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-950 p-0.5">
-              {(["monthly", "yearly"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setInterval(option)}
-                  className={`rounded-md px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors ${
-                    interval === option
-                      ? "bg-neutral-800 text-neutral-100"
-                      : "text-neutral-500 hover:text-neutral-300"
-                  }`}
+            <div className="mt-2 divide-y divide-[#f0ece6]/[0.06]">
+              {invoices.slice(0, 3).map((invoice) => (
+                <a
+                  key={invoice.id}
+                  href={invoice.hostedInvoiceUrl ?? invoice.invoicePdfUrl ?? "#"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-3 py-1.5 text-xs text-neutral-400 transition-colors hover:text-neutral-100"
                 >
-                  {option}
-                </button>
+                  <span className="truncate font-mono text-[11px]">{invoice.invoiceNumber}</span>
+                  <span className="signal-tabular shrink-0">
+                    {formatMoney(invoice.amountPaidDollars)}{" "}
+                    <span className="text-neutral-500">· {invoice.status}</span>
+                  </span>
+                </a>
               ))}
             </div>
           </div>
+        )}
+      </div>
 
-          <div className="mt-3 space-y-2">
-            {paidPlans.map((plan) => {
-              const isCurrent = plan.tier === activeTier;
-              const price =
-                interval === "yearly" ? plan.yearlyPriceDollars : plan.monthlyPriceDollars;
-              return (
-                <div
-                  key={plan.tier}
-                  className={`rounded-2xl border p-3 transition-colors ${
-                    isCurrent
-                      ? "border-rose-500/30 bg-rose-500/10"
-                      : "border-neutral-800 bg-neutral-950 hover:border-neutral-700"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-xs font-semibold text-neutral-100">
-                          {plan.name}
-                        </span>
-                        {plan.popular && (
-                          <span className="rounded-full border border-rose-500/25 bg-rose-500/10 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-rose-200">
-                            popular
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-neutral-500">
-                        {plan.description}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9px] text-neutral-500">
-                        <span>{plan.limits.maxMonthlyDrops.toLocaleString()} drops</span>
-                        <span>{plan.limits.maxAiCredits.toLocaleString()} AI</span>
-                        <span>{plan.limits.maxTeamMembers} seats</span>
-                      </div>
+      {/* Equal-Height 4-Column Plans Grid */}
+      <div className="p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
+            <Sparkles className="h-3.5 w-3.5 text-neutral-500" />
+            Available plans
+          </div>
+          <div className="inline-flex rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] p-0.5">
+            {(["monthly", "yearly"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setInterval(option)}
+                className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                  interval === option
+                    ? "bg-[var(--surface-elevated)] text-neutral-100"
+                    : "text-neutral-500 hover:text-neutral-300"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
+          {paidPlans.map((plan) => {
+            const isCurrent = plan.tier === activeTier;
+            const price =
+              interval === "yearly" ? plan.yearlyPriceDollars : plan.monthlyPriceDollars;
+
+            return (
+              <div
+                key={plan.tier}
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
+                  isCurrent
+                    ? "border-[#f0ece6]/[0.24] bg-[var(--surface-elevated)]"
+                    : plan.popular
+                      ? "border-[#f0ece6]/[0.18] bg-[var(--surface-sunken)]/80 hover:border-[#f0ece6]/[0.28]"
+                      : "border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)]/60 hover:border-[#f0ece6]/[0.18]"
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-display text-sm font-semibold text-neutral-100">
+                      {plan.name}
+                    </span>
+                    {plan.popular && (
+                      <span className="shrink-0 rounded-md border border-[#f0ece6]/[0.14] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-neutral-200">
+                        Popular
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="signal-tabular font-display text-2xl font-bold tracking-tight text-neutral-100">
+                    {formatMoney(price)}
+                    <span className="font-mono text-[10px] font-normal text-neutral-500">
+                      /{interval === "yearly" ? "yr" : "mo"}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-neutral-400 line-clamp-2 min-h-[34px]">
+                    {plan.description}
+                  </p>
+
+                  <div className="pt-2.5 border-t border-[#f0ece6]/[0.07] space-y-1 font-mono text-[10px] text-neutral-400 signal-tabular">
+                    <div className="flex items-center justify-between">
+                      <span className="text-neutral-500">Drops</span>
+                      <span className="text-neutral-200">
+                        {plan.limits.maxMonthlyDrops.toLocaleString()}/mo
+                      </span>
                     </div>
-
-                    <div className="shrink-0 text-right">
-                      <div className="signal-tabular text-sm font-semibold text-neutral-100">
-                        {formatMoney(price)}
-                        <span className="font-mono text-[9px] font-normal text-neutral-500">
-                          /{interval === "yearly" ? "yr" : "mo"}
-                        </span>
-                      </div>
-                      {canManage ? (
-                        isCurrent ? (
-                          <span className="mt-1 inline-flex items-center gap-1 font-mono text-[9px] uppercase text-rose-200">
-                            <Check className="h-3 w-3" /> current
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => void handleCheckout(plan)}
-                            disabled={busy !== null}
-                            className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-rose-500 px-2.5 py-1 text-[10px] font-semibold text-[#1b0b08] transition-colors hover:bg-rose-400 disabled:opacity-40"
-                          >
-                            {busy === plan.tier ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              <ArrowUpRight className="h-3 w-3" />
-                            )}
-                            Choose
-                          </button>
-                        )
-                      ) : null}
+                    <div className="flex items-center justify-between">
+                      <span className="text-neutral-500">AI credits</span>
+                      <span className="text-neutral-200">
+                        {plan.limits.maxAiCredits.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-neutral-500">Team seats</span>
+                      <span className="text-neutral-200">{plan.limits.maxTeamMembers}</span>
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
 
-          {!canManage && (
-            <p className="mt-3 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-[10px] text-neutral-500">
-              Only workspace owners and admins can change the plan.
-            </p>
-          )}
+                {canManage ? (
+                  isCurrent ? (
+                    <div className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.14] bg-[var(--surface-card)] py-2 font-mono text-[10px] uppercase tracking-wider text-neutral-200">
+                      <Check className="h-3 w-3" /> Current plan
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void handleCheckout(plan)}
+                      disabled={busy !== null}
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer ${
+                        plan.popular
+                          ? "bg-red-600 text-neutral-100 hover:bg-red-500"
+                          : "border border-[#f0ece6]/[0.12] bg-[var(--surface-card)] text-neutral-200 hover:border-[#f0ece6]/[0.24] hover:bg-[var(--surface-elevated)] hover:text-neutral-100"
+                      }`}
+                    >
+                      {busy === plan.tier ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      )}
+                      Choose {plan.name.split(" ")[0]}
+                    </button>
+                  )
+                ) : null}
+              </div>
+            );
+          })}
         </div>
+
+        {!canManage && (
+          <p className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] px-3 py-2 text-[11px] text-neutral-500">
+            Only workspace owners and admins can change the plan.
+          </p>
+        )}
       </div>
     </div>
   );

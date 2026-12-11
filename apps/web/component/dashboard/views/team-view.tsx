@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useNotification } from "@/context/notification-context";
+import { CustomSelect } from "@/component/dashboard/ui/custom-select";
 import {
   createWorkspace,
   deleteWorkspaceInvite,
@@ -208,14 +209,10 @@ export function TeamView() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300 pb-16">
-      <div className="flex flex-col gap-4 border-b border-neutral-800 pb-2 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6 animate-in fade-in duration-300 pb-16">
+      <div className="flex flex-col gap-4 border-b border-[#f0ece6]/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-mono font-semibold tracking-wider text-sky-300">
-            <Building2 className="h-3 w-3" />
-            WORKSPACE
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-100 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-neutral-100 sm:text-3xl">
             Team &amp; Workspaces
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-neutral-400 sm:text-sm">
@@ -226,7 +223,7 @@ export function TeamView() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-rose-600/20 hover:bg-rose-500 cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-600 px-4 text-xs font-semibold text-neutral-100 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-red-500 active:scale-[0.97] cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           New workspace
@@ -235,16 +232,18 @@ export function TeamView() {
 
       <WorkspaceBillingCard workspaceName={current?.name ?? "Workspace"} role={currentRole} />
 
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        <div className="signal-card rounded-3xl p-5 shadow-xl">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 items-start">
+        <div className="signal-card rounded-xl p-5">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-              <Building2 className="h-4 w-4 text-rose-300" />
+            <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-neutral-100">
+              <Building2 className="h-4 w-4 text-neutral-400" />
               Your workspaces
             </h2>
-            <span className="font-mono text-[10px] text-neutral-500">{workspaces.length}</span>
+            <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-400 signal-tabular">
+              {workspaces.length}
+            </span>
           </div>
-          <div className="mt-3 space-y-2">
+          <div className="mt-3.5 space-y-2">
             {workspaces.map((workspace) => {
               const active = workspace.id === current?.id;
               const RoleIcon = roleIcon(workspace.role);
@@ -254,14 +253,14 @@ export function TeamView() {
                   type="button"
                   onClick={() => void handleSwitch(workspace)}
                   disabled={active || busy === workspace.id}
-                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors ${
                     active
-                      ? "border-rose-500/30 bg-rose-500/10"
-                      : "border-neutral-800 bg-neutral-950 hover:border-neutral-700"
+                      ? "border-[#f0ece6]/[0.18] bg-[var(--surface-elevated)]"
+                      : "border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] hover:border-[#f0ece6]/[0.16]"
                   } ${active ? "cursor-default" : "cursor-pointer"}`}
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 text-xs font-bold text-neutral-200">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] text-xs font-bold text-neutral-200">
                       {workspace.name.slice(0, 2).toUpperCase()}
                     </span>
                     <span className="min-w-0">
@@ -270,7 +269,7 @@ export function TeamView() {
                           {workspace.name}
                         </span>
                         {workspace.isPersonal && (
-                          <span className="rounded-full border border-neutral-700 px-1.5 py-0.5 font-mono text-[8px] uppercase text-neutral-500">
+                          <span className="rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-1.5 py-0.5 font-mono text-[8px] uppercase text-neutral-400">
                             personal
                           </span>
                         )}
@@ -282,13 +281,15 @@ export function TeamView() {
                     </span>
                   </span>
                   {active ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-500/15 px-2 py-1 text-[9px] font-mono uppercase text-rose-200">
-                      <Check className="h-3 w-3" /> Active
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#f0ece6]/[0.12] bg-[var(--surface-card)] px-2 py-1 text-[9px] font-mono uppercase text-neutral-200">
+                      <Check className="h-3 w-3 text-emerald-400" /> Active
                     </span>
                   ) : busy === workspace.id ? (
                     <Loader2 className="h-4 w-4 shrink-0 animate-spin text-neutral-400" />
                   ) : (
-                    <span className="shrink-0 text-[10px] font-mono text-neutral-500">Switch</span>
+                    <span className="shrink-0 text-[10px] font-mono text-neutral-400">
+                      Switch
+                    </span>
                   )}
                 </button>
               );
@@ -296,198 +297,131 @@ export function TeamView() {
           </div>
         </div>
 
-        <div className="signal-card rounded-3xl p-5 shadow-xl">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-            <Shield className="h-4 w-4 text-emerald-300" />
+        <div className="signal-card rounded-xl p-5">
+          <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-neutral-100">
+            <Shield className="h-4 w-4 text-neutral-400" />
             Current access
           </h2>
-          <div className="mt-3 rounded-2xl border border-neutral-800 bg-neutral-950 p-3">
-            <div className="text-xs font-semibold text-neutral-100">{current?.name ?? "—"}</div>
-            <div className="mt-1 flex items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase ${roleTone(currentRole)}`}
-              >
-                {currentRole}
-              </span>
+          <div className="mt-3.5 rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] p-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="truncate text-xs font-semibold text-neutral-100">
+                {current?.name ?? "—"}
+              </div>
               <span className="font-mono text-[10px] text-neutral-500">
-                {current?.id?.slice(0, 8)}…
+                ID {current?.id?.slice(0, 8)}…
               </span>
             </div>
+            <span className="shrink-0 inline-flex items-center gap-1 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-2 py-0.5 font-mono text-[9px] uppercase text-neutral-200">
+              {currentRole}
+            </span>
           </div>
-          <div className="mt-3 space-y-2 text-[11px] leading-relaxed text-neutral-400">
-            <p>
-              Owners manage roles, invites, and billing. Admins can invite members and remove
-              members. Members can publish within the workspace.
-            </p>
-            <p>
-              Switching updates the active workspace for the dashboard, API keys created here, and
-              agent activity.
-            </p>
-          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-neutral-500">
+            Owners manage roles, invites, and billing. Admins manage members. Switching updates the
+            active workspace for the dashboard, API keys, and agents.
+          </p>
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <div className="signal-card rounded-3xl p-5 shadow-xl">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-              <Users className="h-4 w-4 text-sky-300" />
-              Members
-            </h2>
-            <span className="font-mono text-[10px] text-neutral-500">{members.length}</span>
-          </div>
-
-          <div className="mt-4 divide-y divide-neutral-800/80">
-            {members.map((member) => {
-              const RoleIcon = roleIcon(member.role);
-              return (
-                <div key={member.userId} className="flex items-center justify-between gap-3 py-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 text-[10px] font-bold text-neutral-200">
-                      {initials(member.firstName, member.lastName)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-neutral-100">
-                        {member.firstName} {member.lastName ?? ""}
-                      </div>
-                      <div className="truncate font-mono text-[10px] text-neutral-500">
-                        {member.email}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    {member.role === "owner" ? (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase ${roleTone(member.role)}`}
-                      >
-                        <RoleIcon className="h-3 w-3" /> owner
-                      </span>
-                    ) : canManage && currentRole === "owner" ? (
-                      <select
-                        value={member.role}
-                        onChange={(event) =>
-                          void handleRole(member, event.target.value as "admin" | "member")
-                        }
-                        disabled={busy === member.userId}
-                        className="rounded-lg border border-neutral-800 bg-neutral-950 px-2 py-1 text-[10px] text-neutral-300"
-                      >
-                        <option value="member">member</option>
-                        <option value="admin">admin</option>
-                      </select>
-                    ) : (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase ${roleTone(member.role)}`}
-                      >
-                        {member.role}
-                      </span>
-                    )}
-
-                    {canManage && member.role !== "owner" && (
-                      <button
-                        type="button"
-                        onClick={() => void handleRemove(member)}
-                        disabled={busy === member.userId}
-                        className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-800 hover:text-rose-300"
-                        title="Remove member"
-                      >
-                        {busy === member.userId ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {canManage && (
-            <div className="signal-card rounded-3xl p-5 shadow-xl">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-                <UserPlus className="h-4 w-4 text-rose-300" />
-                Invite a member
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 items-start">
+        {/* Members & Pending Invitations unified card */}
+        <div className="signal-card rounded-xl overflow-hidden">
+          <div className="p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-neutral-100">
+                <Users className="h-4 w-4 text-neutral-400" />
+                Members
               </h2>
-              <form onSubmit={handleInvite} className="mt-3 space-y-3">
-                <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2">
-                  <Mail className="h-3.5 w-3.5 text-neutral-500" />
-                  <input
-                    type="email"
-                    required
-                    value={inviteEmail}
-                    onChange={(event) => setInviteEmail(event.target.value)}
-                    placeholder="teammate@company.com"
-                    className="min-w-0 flex-1 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-600 focus:outline-hidden"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <select
-                    value={inviteRole}
-                    onChange={(event) => setInviteRole(event.target.value as "admin" | "member")}
-                    className="flex-1 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-300"
-                  >
-                    <option value="member">Member</option>
-                    {currentRole === "owner" && <option value="admin">Admin</option>}
-                  </select>
-                  <button
-                    type="submit"
-                    disabled={busy === "invite"}
-                    className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
-                  >
-                    {busy === "invite" ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <UserPlus className="h-3.5 w-3.5" />
-                    )}
-                    Invite
-                  </button>
-                </div>
-              </form>
-
-              {acceptUrl && (
-                <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase text-emerald-200">
-                      Invite link
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void copy(acceptUrl, "Invite link")}
-                      className="rounded-lg p-1 text-emerald-200 hover:bg-emerald-500/10"
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <code className="mt-1 block truncate font-mono text-[10px] text-emerald-100/80">
-                    {acceptUrl}
-                  </code>
-                </div>
-              )}
-
-              <p className="mt-3 text-[10px] leading-relaxed text-neutral-500">
-                Email delivery is not wired yet. Copy the link and send it directly. Invites expire
-                after 7 days and must be accepted with the invited email address.
-              </p>
+              <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-400 signal-tabular">
+                {members.length}
+              </span>
             </div>
-          )}
 
-          <div className="signal-card rounded-3xl p-5 shadow-xl">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
-              <Mail className="h-4 w-4 text-amber-300" />
-              Pending invitations
-            </h2>
+            <div className="mt-3.5 divide-y divide-[#f0ece6]/[0.07]">
+              {members.map((member) => {
+                const RoleIcon = roleIcon(member.role);
+                return (
+                  <div
+                    key={member.userId}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] text-[10px] font-bold text-neutral-200">
+                        {initials(member.firstName, member.lastName)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-semibold text-neutral-100">
+                          {member.firstName} {member.lastName ?? ""}
+                        </div>
+                        <div className="truncate font-mono text-[10px] text-neutral-500">
+                          {member.email}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      {member.role === "owner" ? (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[9px] uppercase text-neutral-300">
+                          <RoleIcon className="h-3 w-3 text-neutral-400" /> owner
+                        </span>
+                      ) : canManage && currentRole === "owner" ? (
+                        <CustomSelect
+                          value={member.role}
+                          onChange={(val) => void handleRole(member, val as "admin" | "member")}
+                          disabled={busy === member.userId}
+                          className="w-28"
+                          buttonClassName="py-1 px-2.5 text-[11px]"
+                          options={[
+                            { value: "member", label: "Member" },
+                            { value: "admin", label: "Admin" },
+                          ]}
+                        />
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[9px] uppercase text-neutral-300">
+                          {member.role}
+                        </span>
+                      )}
+
+                      {canManage && member.role !== "owner" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleRemove(member)}
+                          disabled={busy === member.userId}
+                          className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-[var(--surface-elevated)] hover:text-red-400 disabled:opacity-40 cursor-pointer"
+                          title="Remove member"
+                        >
+                          {busy === member.userId ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Docked Pending Invitations Section */}
+          <div className="border-t border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)]/50 px-5 py-3.5">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+                <Mail className="h-3 w-3 text-neutral-500" />
+                Pending invitations
+              </h3>
+              <span className="font-mono text-[10px] text-neutral-500 signal-tabular">
+                {invites.length}
+              </span>
+            </div>
             {invites.length === 0 ? (
-              <p className="mt-3 text-[11px] text-neutral-500">No pending invitations.</p>
+              <p className="mt-2 text-[11px] text-neutral-500">No pending invitations.</p>
             ) : (
-              <div className="mt-3 divide-y divide-neutral-800/80">
+              <div className="mt-2 divide-y divide-[#f0ece6]/[0.06]">
                 {invites.map((invite) => (
-                  <div key={invite.id} className="flex items-center justify-between gap-2 py-2.5">
+                  <div key={invite.id} className="flex items-center justify-between gap-2 py-2">
                     <div className="min-w-0">
-                      <div className="truncate text-[11px] text-neutral-200">{invite.email}</div>
+                      <div className="truncate text-xs text-neutral-200">{invite.email}</div>
                       <div className="font-mono text-[9px] uppercase text-neutral-500">
                         {invite.role} · expires {new Date(invite.expiresAt).toLocaleDateString()}
                       </div>
@@ -496,7 +430,7 @@ export function TeamView() {
                       <button
                         type="button"
                         onClick={() => void handleRevokeInvite(invite)}
-                        className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-800 hover:text-rose-300"
+                        className="rounded-md p-1.5 text-neutral-500 hover:bg-[var(--surface-elevated)] hover:text-red-400 cursor-pointer"
                         title="Revoke invite"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -508,6 +442,78 @@ export function TeamView() {
             )}
           </div>
         </div>
+
+        {/* Invite a Member Card */}
+        {canManage && (
+          <div className="signal-card rounded-xl p-5">
+            <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-neutral-100">
+              <UserPlus className="h-4 w-4 text-neutral-400" />
+              Invite a member
+            </h2>
+            <form onSubmit={handleInvite} className="mt-3.5 space-y-3">
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
+                <input
+                  type="email"
+                  required
+                  value={inviteEmail}
+                  onChange={(event) => setInviteEmail(event.target.value)}
+                  placeholder="teammate@company.com"
+                  className="w-full rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] pl-9 pr-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 transition-colors hover:border-[#f0ece6]/[0.2] focus:border-[#f0ece6]/[0.32] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <CustomSelect
+                  value={inviteRole}
+                  onChange={(val) => setInviteRole(val as "admin" | "member")}
+                  className="flex-1"
+                  options={[
+                    { value: "member", label: "Member" },
+                    ...(currentRole === "owner" ? [{ value: "admin", label: "Admin" }] : []),
+                  ]}
+                />
+                <button
+                  type="submit"
+                  disabled={busy === "invite"}
+                  className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-xs font-semibold text-neutral-100 transition-colors hover:bg-red-500 disabled:opacity-60 cursor-pointer"
+                >
+                  {busy === "invite" ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-3.5 w-3.5" />
+                  )}
+                  Invite
+                </button>
+              </div>
+            </form>
+
+            {acceptUrl && (
+              <div className="mt-3 rounded-lg border border-[#f0ece6]/[0.12] bg-[var(--surface-sunken)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono uppercase text-neutral-300">
+                    Invite link
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copy(acceptUrl, "Invite link")}
+                    className="rounded-md p-1 text-neutral-400 hover:bg-[var(--surface-elevated)] hover:text-neutral-100 cursor-pointer"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <code className="mt-1 block truncate font-mono text-[10px] text-neutral-300">
+                  {acceptUrl}
+                </code>
+              </div>
+            )}
+
+            <p className="mt-3 text-[11px] leading-relaxed text-neutral-500">
+              Copy the generated link and send it directly. Invites expire after 7 days and must be
+              accepted with the invited email address.
+            </p>
+          </div>
+        )}
       </div>
 
       <AnimatePresence>
