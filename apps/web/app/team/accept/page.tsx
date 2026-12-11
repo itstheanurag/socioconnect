@@ -33,7 +33,7 @@ export default function AcceptInvitePage() {
       await acceptWorkspaceInvite(token);
       setStatus("accepted");
       toast.success("Invitation accepted", "The workspace is now available in your switcher.");
-      setTimeout(() => router.push("/dashboard?section=team"), 900);
+      setTimeout(() => router.push("/dashboard/team"), 900);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Could not accept the invitation.");

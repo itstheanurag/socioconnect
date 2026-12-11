@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { getDashboardRoute } from "../routes";
 import {
   DashboardSection,
   ContextualPanelState,
@@ -39,6 +40,12 @@ export function setDashboardStoreNotifier(notifier: NotificationHandler) {
   globalNotifier = notifier;
 }
 
+let storeNavigator: ((href: string) => void) | null = null;
+
+export function setDashboardStoreNavigator(navigator: ((href: string) => void) | null) {
+  storeNavigator = navigator;
+}
+
 export interface Workspace {
   id: string;
   name: string;
@@ -63,6 +70,7 @@ export interface DashboardState {
   currentSection: DashboardSection;
   isSidebarCollapsed: boolean;
   setCurrentSection: (section: DashboardSection) => void;
+  syncSectionFromPath: (section: DashboardSection) => void;
   toggleSidebar: () => void;
   setIsSidebarCollapsed: (collapsed: boolean | ((prev: boolean) => boolean)) => void;
 
@@ -135,6 +143,13 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     const parsed = DashboardSectionSchema.safeParse(section);
     if (parsed.success) {
       set({ currentSection: parsed.data });
+      storeNavigator?.(getDashboardRoute(parsed.data));
+    }
+  },
+  syncSectionFromPath: (section) => {
+    const parsed = DashboardSectionSchema.safeParse(section);
+    if (parsed.success && get().currentSection !== parsed.data) {
+      set({ currentSection: parsed.data });
     }
   },
   toggleSidebar: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
@@ -193,6 +208,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     } else {
       set({ currentSection: "compose" });
     }
+    storeNavigator?.(getDashboardRoute("compose"));
   },
 
   // Collections Initial State
