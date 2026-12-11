@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   LayoutDashboard,
   PenTool,
@@ -14,13 +15,13 @@ import {
   Settings,
   KeyRound,
   Building2,
-  ChevronLeft,
-  ChevronRight,
-  Share2,
+  Search,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
 import { DashboardSection } from "@/component/dashboard/types";
+import { getDashboardRoute } from "@/component/dashboard/routes";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 interface NavItem {
   id: DashboardSection;
@@ -40,7 +41,7 @@ export function Sidebar() {
     currentSection,
     setCurrentSection,
     isSidebarCollapsed,
-    toggleSidebar,
+    setIsGlobalSearchOpen,
     posts,
     bots,
     connectors,
@@ -104,153 +105,130 @@ export function Sidebar() {
   ];
 
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: isSidebarCollapsed ? 72 : 248 }}
-      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-      className="hidden md:flex flex-col h-full border-r border-neutral-800/80 bg-neutral-950/70 backdrop-blur-xl shrink-0 select-none z-20 overflow-hidden relative"
-    >
-      <div className="h-16 shrink-0 border-b border-neutral-800/80 px-3">
-        <div className="flex h-full items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setCurrentSection("overview")}
-            className={`flex min-w-0 items-center gap-2.5 text-left ${isSidebarCollapsed ? "mx-auto" : ""}`}
-          >
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-[#1b0b08] shadow-lg shadow-rose-500/20">
-              <Share2 className="h-4 w-4" />
-            </span>
-            {!isSidebarCollapsed && (
-              <span className="min-w-0">
-                <span className="block truncate font-display text-sm font-bold tracking-tight text-neutral-100">
-                  Socio<span className="font-serif italic font-normal text-rose-300">Connect</span>
-                </span>
-                <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-                  Broadcast OS
-                </span>
-              </span>
-            )}
-          </button>
+    <div className="hidden md:flex shrink-0 h-full p-3 pr-0 z-20">
+      <motion.aside
+        initial={false}
+        animate={{ width: isSidebarCollapsed ? 64 : 240 }}
+        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+        className="flex flex-col h-full rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] select-none overflow-visible relative"
+      >
+        {/* Workspace Switcher & Search Zone */}
+        <div className="shrink-0 border-b border-[#f0ece6]/[0.08] p-2.5 space-y-2">
+          {!isSidebarCollapsed ? (
+            <>
+              <WorkspaceSwitcher className="w-full" />
 
-          {!isSidebarCollapsed && (
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-900 hover:text-neutral-200"
-              title="Collapse sidebar (Ctrl+B)"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsGlobalSearchOpen(true)}
+                className="flex w-full items-center gap-2 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2.5 py-1.5 text-xs text-neutral-400 transition-[border-color,color,background-color] duration-150 ease-[var(--ease-out)] hover:border-[#f0ece6]/[0.2] hover:text-neutral-200 cursor-pointer"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                <span className="min-w-0 flex-1 truncate text-left text-[11px]">
+                  Search workspace
+                </span>
+                <span className="rounded border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-1.5 py-px font-mono text-[9px] text-neutral-400">
+                  /
+                </span>
+              </button>
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-2">
+              <WorkspaceSwitcher compact />
+              <button
+                type="button"
+                onClick={() => setIsGlobalSearchOpen(true)}
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] text-neutral-400 transition-colors hover:border-[#f0ece6]/[0.22] hover:text-neutral-100 cursor-pointer"
+                title="Search workspace (/)"
+              >
+                <Search className="h-3.5 w-3.5" />
+              </button>
+            </div>
           )}
         </div>
-      </div>
 
-      {isSidebarCollapsed && (
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          className="mx-auto mt-2 rounded-lg border border-neutral-800 bg-neutral-900/60 p-1 text-neutral-500 hover:text-neutral-200"
-          title="Expand sidebar (Ctrl+B)"
-        >
-          <ChevronRight className="h-3.5 w-3.5" />
-        </button>
-      )}
+        <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 scrollbar-none">
+          {navGroups.map((group, groupIdx) => (
+            <div key={groupIdx} className="space-y-1">
+              {group.groupLabel && !isSidebarCollapsed && (
+                <div className="px-2.5 pb-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-neutral-500">
+                  {group.groupLabel}
+                </div>
+              )}
 
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5 scrollbar-none">
-        {navGroups.map((group, groupIdx) => (
-          <div key={groupIdx} className="space-y-1">
-            {group.groupLabel && !isSidebarCollapsed && (
-              <div className="px-2.5 pb-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-600">
-                {group.groupLabel}
-              </div>
-            )}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentSection === item.id;
 
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentSection === item.id;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setCurrentSection(item.id)}
-                  title={isSidebarCollapsed ? item.label : undefined}
-                  className={`group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs transition-all duration-150 ${
-                    isActive
-                      ? item.highlight
-                        ? "bg-rose-500 font-semibold text-[#1b0b08] shadow-lg shadow-rose-500/15"
-                        : "border border-neutral-800 bg-neutral-900/80 font-semibold text-neutral-100"
-                      : item.highlight
-                        ? "border border-rose-500/20 bg-rose-500/10 text-rose-200 hover:bg-rose-500/15"
-                        : "text-neutral-400 hover:bg-neutral-900/60 hover:text-neutral-100"
-                  } ${isSidebarCollapsed ? "justify-center px-2" : ""}`}
-                >
-                  {isActive && !item.highlight && (
-                    <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-rose-500" />
-                  )}
-                  <Icon
-                    className={`h-4 w-4 shrink-0 transition-transform ${
+                return (
+                  <Link
+                    key={item.id}
+                    href={getDashboardRoute(item.id)}
+                    title={isSidebarCollapsed ? item.label : undefined}
+                    className={`group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-xs transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] cursor-pointer ${
                       isActive
-                        ? item.highlight
-                          ? "text-[#1b0b08]"
-                          : "text-rose-300"
-                        : item.highlight
-                          ? "text-rose-300"
-                          : "text-neutral-500 group-hover:text-neutral-300"
-                    } group-hover:scale-105`}
-                  />
-
-                  {!isSidebarCollapsed && (
-                    <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-                  )}
-
-                  {!isSidebarCollapsed && item.badge !== undefined && (
-                    <span
-                      className={`shrink-0 rounded-full px-1.5 py-px font-mono text-[9px] font-semibold ${
-                        isActive && item.highlight
-                          ? "bg-[#1b0b08]/15 text-[#1b0b08]"
-                          : "bg-neutral-800 text-neutral-400"
+                        ? "border border-[#f0ece6]/[0.14] bg-[var(--surface-elevated)] font-semibold text-neutral-100"
+                        : "border border-transparent text-neutral-400 hover:bg-[var(--surface-elevated)]/60 hover:text-neutral-100"
+                    } ${isSidebarCollapsed ? "justify-center px-2" : ""}`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-neutral-100" />
+                    )}
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                        isActive
+                          ? "text-neutral-100"
+                          : "text-neutral-500 group-hover:text-neutral-200"
                       }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                    />
 
-                  {isSidebarCollapsed && isActive && (
-                    <span className="absolute right-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-rose-500" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+                    {!isSidebarCollapsed && (
+                      <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+                    )}
 
-      <div className="shrink-0 border-t border-neutral-800/80 p-3">
-        {!isSidebarCollapsed ? (
-          <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-2.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-neutral-500">
-                <span className="signal-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Signal stable
-              </span>
-              <span className="signal-tabular font-mono text-[9px] text-neutral-500">
-                {connectedCount} ch
-              </span>
+                    {!isSidebarCollapsed && item.badge !== undefined && (
+                      <span className="shrink-0 rounded border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-1.5 py-px font-mono text-[9px] tabular-nums text-neutral-400">
+                        {item.badge}
+                      </span>
+                    )}
+
+                    {isSidebarCollapsed && isActive && (
+                      <span className="absolute right-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-neutral-200" />
+                    )}
+                  </Link>
+                );
+              })}
             </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-neutral-800">
-              <div
-                className="h-full rounded-full bg-linear-to-r from-emerald-400 to-sky-400"
-                style={{ width: `${Math.min(100, 35 + connectedCount * 8)}%` }}
-              />
+          ))}
+        </div>
+
+        {/* Footer Telemetry */}
+        <div className="shrink-0 border-t border-[#f0ece6]/[0.08] p-2.5">
+          {!isSidebarCollapsed ? (
+            <div className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-400">
+                  <span className="signal-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Signal stable
+                </span>
+                <span className="signal-tabular font-mono text-[9px] text-neutral-500">
+                  {connectedCount} ch
+                </span>
+              </div>
+              <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-[#f0ece6]/[0.08]">
+                <div
+                  className="h-full rounded-full bg-[#ede9e3]/55"
+                  style={{ width: `${Math.min(100, 35 + connectedCount * 8)}%` }}
+                />
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="flex justify-center" title="Signal stable">
-            <span className="signal-live-dot h-2 w-2 rounded-full bg-emerald-400" />
-          </div>
-        )}
-      </div>
-    </motion.aside>
+          ) : (
+            <div className="flex justify-center" title="Signal stable">
+              <span className="signal-live-dot h-2 w-2 rounded-full bg-emerald-400" />
+            </div>
+          )}
+        </div>
+      </motion.aside>
+    </div>
   );
 }

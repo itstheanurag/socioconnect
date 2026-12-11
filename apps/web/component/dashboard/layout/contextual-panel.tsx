@@ -38,19 +38,19 @@ export function ContextualPanel() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={closeContextualPanel}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-md bg-neutral-950/75"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-md bg-[#121110]/80"
         >
           <motion.div
             key="item-preview-dialog"
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] rounded-3xl bg-neutral-900 border border-neutral-800 shadow-2xl overflow-hidden flex flex-col text-neutral-200"
+            className="w-full max-w-2xl max-h-[85vh] rounded-xl bg-[var(--surface-card)] border border-[#f0ece6]/[0.18] shadow-2xl overflow-hidden flex flex-col text-neutral-200"
           >
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-neutral-800 flex items-center justify-between bg-neutral-950/50">
+            <div className="p-4 sm:p-5 border-b border-[#f0ece6]/[0.08] flex items-center justify-between bg-[var(--surface-sunken)]/70">
               <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-wider text-neutral-400">
                 {panelType === "post_details" && (
                   <>
@@ -309,7 +309,7 @@ function PostPreviewGallery({ post }: { post: PostItem }) {
                   <div className="text-xs font-semibold text-neutral-100">
                     SocioConnect Official
                   </div>
-                  <div className="text-[10px] text-neutral-500 font-mono">Just now • 🌐</div>
+                  <div className="text-[10px] text-neutral-500 font-mono">Just now · Public</div>
                 </div>
               </div>
 

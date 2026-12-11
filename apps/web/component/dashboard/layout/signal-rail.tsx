@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Radio } from "lucide-react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
 import { getAccounts, getCurrentWorkspace, getQuotaSummary } from "@/lib/api-client";
-import { BezelFrame } from "@/component/ui/bezel-frame";
 
 export function SignalRail() {
   const { posts, setCurrentSection } = useDashboard();
@@ -40,34 +39,27 @@ export function SignalRail() {
   }, []);
 
   return (
-    <BezelFrame
-      rounded="2xl"
-      size="sm"
-      surface="card"
-      accent="neutral"
-      className="mb-6"
-      innerClassName="flex flex-col gap-3 border border-neutral-800/90 bg-neutral-900/55 px-4 py-2.5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div className="mb-6 rounded-xl border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="relative flex h-2.5 w-2.5 shrink-0">
+        <span className="relative flex h-2 w-2 shrink-0">
           <span className="signal-live-dot absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
         </span>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-200">
               On air
             </span>
-            <span className="h-3 w-px bg-neutral-800" />
-            <span className="truncate text-xs font-semibold text-neutral-200">
+            <span className="h-3 w-px bg-[#f0ece6]/[0.12]" />
+            <span className="truncate text-xs font-semibold text-neutral-100">
               {workspaceName ?? "Workspace"}
             </span>
-            <span className="hidden rounded-full border border-neutral-800 bg-neutral-950 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-neutral-500 sm:inline">
+            <span className="hidden rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-neutral-400 sm:inline">
               {plan ?? "plan"}
             </span>
           </div>
-          <p className="mt-0.5 text-[10px] text-neutral-500">
-            Publishing surface ready · approval required for every public post
+          <p className="mt-0.5 text-[11px] text-neutral-500">
+            Publishing surface ready · human approval gate active for every public post
           </p>
         </div>
       </div>
@@ -79,19 +71,18 @@ export function SignalRail() {
           label="Drops left"
           value={dropsLeft === null ? "—" : dropsLeft}
           suffix={dropsMax ? `/ ${dropsMax}` : undefined}
-          tone="text-sky-300"
         />
         <button
           type="button"
           onClick={() => setCurrentSection("developers")}
-          className="ml-1 inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-[10px] font-semibold text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100"
+          className="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-300 transition-[border-color,color,background-color,transform] duration-150 ease-[var(--ease-out)] hover:border-[#f0ece6]/[0.22] hover:bg-[var(--surface-elevated)] hover:text-neutral-100 active:scale-[0.97] cursor-pointer"
         >
-          <Radio className="h-3 w-3 text-rose-300" />
+          <Radio className="h-3 w-3 text-neutral-400" />
           Agents
           <ArrowUpRight className="h-3 w-3 text-neutral-500" />
         </button>
       </div>
-    </BezelFrame>
+    </div>
   );
 }
 
@@ -107,12 +98,12 @@ function RailMetric({
   tone?: string;
 }) {
   return (
-    <div className="flex items-baseline gap-1.5 border-neutral-800 px-3 py-1 first:pl-0 sm:border-l sm:first:border-l-0">
-      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-neutral-500">
+    <div className="flex items-baseline gap-1.5 border-[#f0ece6]/[0.12] px-3 py-1 first:pl-0 sm:border-l sm:first:border-l-0">
+      <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-500">
         {label}
       </span>
-      <span className={`signal-tabular text-xs font-semibold ${tone}`}>{value}</span>
-      {suffix && <span className="font-mono text-[9px] text-neutral-600">{suffix}</span>}
+      <span className={`signal-tabular font-mono text-xs font-semibold ${tone}`}>{value}</span>
+      {suffix && <span className="font-mono text-[9px] text-neutral-500">{suffix}</span>}
     </div>
   );
 }

@@ -9,18 +9,34 @@ import {
   LogOut,
   Sparkles,
   ExternalLink,
-  Search,
   PenTool,
+  PanelLeft,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/context/auth-context";
-import { WorkspaceSwitcher } from "./workspace-switcher";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
-import { BezelFrame } from "@/component/ui/bezel-frame";
+import { DashboardSection } from "@/component/dashboard/types";
+
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+
+const SECTION_LABELS: Record<DashboardSection, string> = {
+  overview: "Overview",
+  compose: "Compose",
+  posts: "Posts",
+  calendar: "Calendar",
+  bots: "Bots",
+  automations: "Automations",
+  communities: "Communities",
+  connectors: "Connectors",
+  analytics: "Analytics",
+  developers: "API & Agents",
+  team: "Team",
+  settings: "Settings",
+};
 
 export function TopBar() {
   const { user, logout } = useAuth();
-  const { setIsGlobalSearchOpen, navigateToCompose } = useDashboard();
+  const { currentSection, isSidebarCollapsed, toggleSidebar, navigateToCompose } = useDashboard();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -47,48 +63,54 @@ export function TopBar() {
   const userAvatar = user?.avatar;
 
   return (
-    <header className="h-16 shrink-0 border-b border-neutral-800 bg-neutral-950/95 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between select-none z-30">
-      {/* Left: Brand Logo */}
-      <Link href="/" className="flex items-center gap-2.5 group">
-        <div className="relative flex items-center justify-center w-8 h-8 rounded-xl bg-red-600 shadow-md shadow-red-600/25">
-          <Share2 className="w-4 h-4 text-neutral-100" />
-          <div className="absolute -inset-0.5 bg-red-500 rounded-xl blur-xs opacity-40 group-hover:opacity-75 transition duration-300 -z-10" />
-        </div>
-        <span className="font-display text-base font-bold tracking-tight text-neutral-100 flex items-center">
-          Socio
-          <span className="font-serif italic font-normal text-rose-400 text-lg ml-0.5">
-            Connect
-          </span>
-        </span>
-      </Link>
-
-      <div className="flex min-w-0 items-center gap-2">
-        <WorkspaceSwitcher />
+    <header className="h-14 shrink-0 border-b border-[#f0ece6]/[0.08] bg-[#171615]/95 backdrop-blur-xl px-4 sm:px-5 flex items-center justify-between select-none z-30">
+      {/* Left: Sidebar Toggle + Brand Logo + Active Section Breadcrumb */}
+      <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
-          onClick={() => setIsGlobalSearchOpen(true)}
-          className="hidden sm:flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900/50 px-3 py-1.5 text-[11px] text-neutral-500 transition-colors hover:border-neutral-700 hover:text-neutral-300"
+          onClick={toggleSidebar}
+          title={isSidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!isSidebarCollapsed}
+          className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] hover:bg-[var(--surface-elevated)] hover:text-neutral-100 active:scale-[0.95] cursor-pointer"
         >
-          <Search className="h-3.5 w-3.5" />
-          <span className="w-28 text-left">Search workspace</span>
-          <span className="rounded border border-neutral-800 px-1 font-mono text-[9px] text-neutral-600">
-            /
-          </span>
+          <PanelLeft className="h-4 w-4" />
         </button>
+
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5 transition-transform duration-150 ease-[var(--ease-out)] active:scale-[0.97] shrink-0"
+        >
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 shadow-sm shadow-red-600/25">
+            <Share2 className="h-3.5 w-3.5 text-neutral-100" />
+          </div>
+          <span className="font-display text-base font-bold tracking-tight text-neutral-100 flex items-center">
+            Socio
+            <span className="font-serif italic font-normal text-rose-400 text-lg ml-0.5">
+              Connect
+            </span>
+          </span>
+        </Link>
+
+        <span className="hidden sm:inline-block h-4 w-px bg-[#f0ece6]/[0.12]" aria-hidden="true" />
+
+        <span className="hidden sm:inline-flex items-center gap-2 truncate text-xs font-medium text-neutral-300">
+          {SECTION_LABELS[currentSection] ?? "Overview"}
+        </span>
       </div>
 
-      {/* Right: Notifications & Profile Section */}
-      <div className="flex items-center gap-3">
+      {/* Right: Notifications, Primary CTA & Profile */}
+      <div className="flex items-center gap-2">
         {/* Notifications Dropdown */}
         <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => setNotificationsOpen(!notificationsOpen)}
-            className="relative p-2 rounded-xl text-neutral-400 hover:text-neutral-200 bg-neutral-900/60 hover:bg-neutral-800 border border-neutral-800 transition-all cursor-pointer"
+            className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] text-neutral-400 transition-[border-color,color,background-color,transform] duration-150 ease-[var(--ease-out)] hover:border-[#f0ece6]/[0.22] hover:bg-[var(--surface-elevated)] hover:text-neutral-100 active:scale-[0.97] cursor-pointer"
             title="Notifications"
           >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-neutral-950" />
+            <Bell className="w-3.5 h-3.5" />
+            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-rose-500 ring-2 ring-[var(--surface-card)]" />
           </button>
 
           <AnimatePresence>
@@ -96,60 +118,55 @@ export function TopBar() {
               <motion.div
                 initial={{ opacity: 0, y: 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-80 z-50"
+                exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="origin-top-right absolute right-0 mt-2 w-80 z-50 rounded-xl border border-[#f0ece6]/[0.16] bg-[#1d1c1a]/98 p-3 text-neutral-200 backdrop-blur-2xl shadow-2xl space-y-2.5"
               >
-                <BezelFrame
-                  rounded="2xl"
-                  size="sm"
-                  surface="glass"
-                  accent="neutral"
-                  innerClassName="bg-neutral-900/95 border border-white/[0.08] p-3 text-neutral-200 space-y-2"
-                >
-                  <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-                    <span className="text-xs font-semibold text-neutral-100">Notifications</span>
-                    <span className="text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">
-                      3 New
-                    </span>
+                <div className="flex items-center justify-between border-b border-[#f0ece6]/[0.08] pb-2">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-300">
+                    Notifications
+                  </span>
+                  <span className="rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-rose-300">
+                    2 New
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 text-xs">
+                  <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] p-2.5 transition-colors hover:border-[#f0ece6]/[0.16]">
+                    <div className="flex items-center gap-1.5 text-neutral-100 font-medium">
+                      <Sparkles className="w-3 h-3 text-neutral-400" />
+                      <span>Telegram Bot active</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
+                      @socioconnect_bot synced 18 queued messages across 2 communities.
+                    </p>
+                    <span className="text-[10px] text-neutral-500 font-mono">5m ago</span>
                   </div>
 
-                  <div className="space-y-1.5 text-xs">
-                    <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
-                      <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                        <Sparkles className="w-3 h-3" />
-                        <span>Telegram Bot active</span>
-                      </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        @socioconnect_bot synced 18 queued messages across 2 communities.
-                      </p>
-                      <span className="text-[10px] text-neutral-500 font-mono">5m ago</span>
+                  <div className="rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] p-2.5 transition-colors hover:border-[#f0ece6]/[0.16]">
+                    <div className="flex items-center gap-1.5 text-neutral-100 font-medium">
+                      <ExternalLink className="w-3 h-3 text-neutral-400" />
+                      <span>Post Published</span>
                     </div>
-
-                    <div className="p-2.5 rounded-xl bg-neutral-950/60 hover:bg-neutral-800 border border-neutral-800/80 transition-colors">
-                      <div className="flex items-center gap-1.5 text-sky-400 font-medium">
-                        <ExternalLink className="w-3 h-3" />
-                        <span>Post Published</span>
-                      </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        &ldquo;Design System Showcase&rdquo; published to Instagram &amp; LinkedIn.
-                      </p>
-                      <span className="text-[10px] text-neutral-500 font-mono">1h ago</span>
-                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
+                      &ldquo;Design System Showcase&rdquo; published to Instagram &amp; LinkedIn.
+                    </p>
+                    <span className="text-[10px] text-neutral-500 font-mono">1h ago</span>
                   </div>
-                </BezelFrame>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
+        {/* Primary CTA */}
         <button
           type="button"
           onClick={() => navigateToCompose()}
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3 py-2 text-[11px] font-semibold text-[#1b0b08] shadow-lg shadow-rose-500/15 transition-colors hover:bg-rose-400"
+          className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-xs font-semibold text-neutral-100 shadow-[0_0_18px_rgba(220,38,38,0.28)] transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-red-500 hover:shadow-[0_0_24px_rgba(220,38,38,0.4)] active:scale-[0.97] cursor-pointer"
         >
           <PenTool className="h-3.5 w-3.5" />
-          New post
+          <span>New post</span>
         </button>
 
         {/* User Profile Menu */}
@@ -157,7 +174,7 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-xl bg-neutral-900/60 hover:bg-neutral-800 border border-neutral-800 transition-all cursor-pointer"
+            className="flex h-8 items-center gap-2 rounded-lg border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] pl-1 pr-2.5 transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] hover:border-[#f0ece6]/[0.22] hover:bg-[var(--surface-elevated)] active:scale-[0.97] cursor-pointer"
           >
             {userAvatar && !avatarError ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -166,10 +183,10 @@ export function TopBar() {
                 alt={userName}
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarError(true)}
-                className="w-7 h-7 rounded-xl object-cover ring-1 ring-rose-500/40 shadow-xs"
+                className="h-6 w-6 rounded-md object-cover ring-1 ring-[#f0ece6]/15"
               />
             ) : (
-              <div className="w-7 h-7 rounded-xl bg-linear-to-tr from-rose-500 to-red-600 text-neutral-100 flex items-center justify-center text-xs font-bold font-display shadow-xs">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-rose-500/20 text-[11px] font-bold font-display text-rose-300">
                 {userInitial}
               </div>
             )}
@@ -184,58 +201,50 @@ export function TopBar() {
               <motion.div
                 initial={{ opacity: 0, y: 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-64 z-50"
+                exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="origin-top-right absolute right-0 mt-2 w-60 z-50 rounded-xl border border-[#f0ece6]/[0.18] bg-[#1d1c1a]/96 p-2 text-neutral-100 backdrop-blur-2xl shadow-2xl"
               >
-                <BezelFrame
-                  rounded="2xl"
-                  size="sm"
-                  surface="glass"
-                  accent="neutral"
-                  innerClassName="bg-neutral-900/95 border border-white/[0.08] p-2.5 text-neutral-200"
-                >
-                  <div className="flex items-center gap-3 px-3 py-2.5 border-b border-neutral-800 mb-1">
-                    {userAvatar && !avatarError ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={userAvatar}
-                        alt={userName}
-                        referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-xl object-cover ring-1 ring-rose-500/40 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-rose-500 to-red-600 text-neutral-100 flex items-center justify-center text-sm font-bold font-display shrink-0">
-                        {userInitial}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-neutral-100 truncate">{userName}</p>
-                      <p className="text-[11px] font-mono text-neutral-400 truncate">{userEmail}</p>
+                <div className="flex items-center gap-3 px-2.5 py-2 border-b border-[#f0ece6]/[0.1] mb-1">
+                  {userAvatar && !avatarError ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={userAvatar}
+                      alt={userName}
+                      referrerPolicy="no-referrer"
+                      className="h-8 w-8 rounded-lg object-cover ring-1 ring-[#f0ece6]/15 shrink-0"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/20 text-xs font-bold font-display text-rose-300 shrink-0">
+                      {userInitial}
                     </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-neutral-100 truncate">{userName}</p>
+                    <p className="text-[11px] font-mono text-neutral-400 truncate">{userEmail}</p>
                   </div>
+                </div>
 
-                  <Link
-                    href="/"
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-neutral-300 hover:text-neutral-100 hover:bg-neutral-800/70 transition-colors"
-                    onClick={() => setUserMenuOpen(false)}
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>Landing Page</span>
-                  </Link>
+                <Link
+                  href="/"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-neutral-100 hover:bg-[var(--surface-elevated)] transition-colors"
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+                  <span>Landing Page</span>
+                </Link>
 
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      setUserMenuOpen(false);
-                      await logout();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </BezelFrame>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setUserMenuOpen(false);
+                    await logout();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
               </motion.div>
             )}
           </AnimatePresence>

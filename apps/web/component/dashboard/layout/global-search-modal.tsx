@@ -5,7 +5,6 @@ import { Search, X, FileText, Bot, Radio, Users, ArrowRight } from "lucide-react
 import { motion, AnimatePresence } from "motion/react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
 import { PlatformIcon } from "@/component/dashboard/ui/platform-icon";
-import { BezelFrame } from "@/component/ui/bezel-frame";
 
 export function GlobalSearchModal() {
   const {
@@ -69,35 +68,29 @@ export function GlobalSearchModal() {
         >
           <motion.div
             key="global-search-modal-body"
-            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl"
+            className="w-full max-w-2xl rounded-xl border border-[#f0ece6]/[0.18] bg-[#1d1c1a]/98 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-neutral-200"
           >
-            <BezelFrame
-              rounded="3xl"
-              size="md"
-              surface="glass"
-              accent="rose"
-              innerClassName="border border-white/[0.08] bg-neutral-900/95 overflow-hidden flex flex-col max-h-[80vh] text-neutral-200"
-            >
             {/* Search Header */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-neutral-800 bg-neutral-950/40">
-              <Search className="w-5 h-5 text-rose-400 shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)]/70">
+              <Search className="w-4.5 h-4.5 text-rose-400 shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search across posts, bots, communities, connectors, schedules..."
-                className="flex-1 bg-transparent text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-hidden"
+                className="flex-1 bg-transparent border-0 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-hidden focus:ring-0 focus:shadow-none"
                 autoFocus
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="p-1 rounded-lg text-neutral-400 hover:text-neutral-200"
+                  className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -105,7 +98,7 @@ export function GlobalSearchModal() {
               <button
                 type="button"
                 onClick={() => setIsGlobalSearchOpen(false)}
-                className="px-2 py-1 rounded-lg bg-neutral-800 text-[10px] font-mono text-neutral-400 border border-neutral-700 hover:text-neutral-200 cursor-pointer"
+                className="px-2 py-1 rounded-md bg-[var(--surface-card)] text-[10px] font-mono text-neutral-400 border border-[#f0ece6]/[0.14] hover:text-neutral-200 cursor-pointer"
               >
                 ESC
               </button>
@@ -269,7 +262,6 @@ export function GlobalSearchModal() {
                   </div>
                 )}
             </div>
-            </BezelFrame>
           </motion.div>
         </motion.div>
       )}
