@@ -1,18 +1,94 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Clock, Plus, Search, ChevronRight, Eye } from "lucide-react";
-import { motion } from "motion/react";
+import { FileText, Film, Image as ImageIcon, Plus, Search, ChevronRight, Eye, X } from "lucide-react";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
-import {
-  PlatformIcon,
-  getPlatformBrandColor,
-  getPlatformDisplayName,
-} from "@/component/dashboard/ui/platform-icon";
+import { PlatformIcon, getPlatformDisplayName } from "@/component/dashboard/ui/platform-icon";
 import { CustomSelect, CustomSelectOption } from "@/component/dashboard/ui/custom-select";
-import { PlatformId } from "@/component/dashboard/types";
+import { PlatformId, PostItem } from "@/component/dashboard/types";
 
 type ViewTabId = "all" | "draft" | "scheduled" | "published" | "failed";
+
+function PostThumbnail({ post }: { post: PostItem }) {
+  const [imgError, setImgError] = useState(false);
+  const firstMedia = post.media[0];
+  const extraCount = post.media.length - 1;
+
+  if (!firstMedia) {
+    return (
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/70 text-neutral-600">
+        <FileText className="h-4 w-4" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[#f0ece6]/[0.12] bg-[var(--surface-sunken)]">
+      {firstMedia.type === "video" ? (
+        <>
+          <video
+            src={firstMedia.url}
+            muted
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-neutral-100">
+            <Film className="h-3.5 w-3.5" />
+          </span>
+        </>
+      ) : !imgError ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={firstMedia.url}
+          alt={post.title}
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-neutral-500">
+          <ImageIcon className="h-4 w-4" />
+        </div>
+      )}
+
+      {extraCount > 0 && (
+        <span className="absolute bottom-0.5 right-0.5 rounded bg-[#121110]/85 px-1 font-mono text-[8px] font-medium leading-tight text-neutral-200 signal-tabular">
+          +{extraCount}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: PostItem["status"] }) {
+  const dotClass =
+    status === "published"
+      ? "bg-emerald-400"
+      : status === "scheduled"
+        ? "bg-[#ede9e3]"
+        : status === "failed"
+          ? "bg-red-400"
+          : "bg-neutral-500";
+
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-neutral-300">
+      <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+      {status}
+    </span>
+  );
+}
+
+function formatSchedule(iso?: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export function PostsView() {
   const { posts, openContextualPanel, navigateToCompose } = useDashboard();
@@ -54,7 +130,6 @@ export function PostsView() {
     },
   ];
 
-  // Filtering
   const filteredPosts = posts.filter((p) => {
     if (activeTab !== "all" && p.status !== activeTab) return false;
     if (platformFilter !== "all" && !p.targetPlatforms.includes(platformFilter)) return false;
@@ -68,6 +143,15 @@ export function PostsView() {
     return true;
   });
 
+  const hasActiveFilters =
+    activeTab !== "all" || platformFilter !== "all" || searchFilter.trim().length > 0;
+
+  const resetFilters = () => {
+    setActiveTab("all");
+    setPlatformFilter("all");
+    setSearchFilter("");
+  };
+
   const statusCounts: Record<ViewTabId, number> = {
     all: posts.length,
     draft: posts.filter((p) => p.status === "draft").length,
@@ -77,7 +161,7 @@ export function PostsView() {
   };
 
   const tabs: { id: ViewTabId; label: string }[] = [
-    { id: "all", label: "All Posts" },
+    { id: "all", label: "All" },
     { id: "draft", label: "Drafts" },
     { id: "scheduled", label: "Scheduled" },
     { id: "published", label: "Published" },
@@ -85,164 +169,228 @@ export function PostsView() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-300 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#f0ece6]/[0.08]">
         <div>
-          <h2 className="font-display text-2xl font-bold text-neutral-100">Broadcasts & Posts</h2>
-          <p className="text-xs text-neutral-400 mt-1">
-            Omnichannel content delivery log, schedules, and native channel previews.
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-neutral-100">
+            Broadcasts &amp; Posts
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+            Omnichannel delivery log, scheduled dispatches, and native channel previews.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => navigateToCompose()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-neutral-100 font-semibold text-xs shadow-lg shadow-red-600/25 transition-all cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-600 px-4 text-xs font-semibold text-neutral-100 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-red-500 active:scale-[0.97] cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
-          <span>New Omnichannel Post</span>
+          <Plus className="w-3.5 h-3.5" />
+          <span>New Post</span>
         </button>
       </div>
 
-      {/* Filter and Tab Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-neutral-800">
-        {/* Status Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all shrink-0 cursor-pointer ${
-                activeTab === tab.id
-                  ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
-                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-300">
-                {statusCounts[tab.id]}
-              </span>
-            </button>
-          ))}
-        </div>
+      {/* Unified Table Container */}
+      <div className="signal-card rounded-xl overflow-hidden">
+        {/* Integrated Toolbar */}
+        <div className="px-4 py-3 border-b border-[#f0ece6]/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Status Filter Tabs */}
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 cursor-pointer ${
+                    isActive
+                      ? "border border-[#f0ece6]/[0.14] bg-[var(--surface-elevated)] text-neutral-100"
+                      : "border border-transparent text-neutral-400 hover:bg-[var(--surface-elevated)]/50 hover:text-neutral-200"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className="font-mono text-[10px] text-neutral-500 signal-tabular">
+                    {statusCounts[tab.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Search & Platform Filter */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Filter posts..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-neutral-200 placeholder:text-neutral-500 focus:outline-hidden"
+          {/* Search & Network Filter */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 sm:w-60">
+              <Search className="pointer-events-none w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder="Filter posts..."
+                className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-[var(--surface-sunken)] border border-[#f0ece6]/[0.1] text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-[#f0ece6]/[0.28] focus:outline-none"
+              />
+              {searchFilter && (
+                <button
+                  type="button"
+                  onClick={() => setSearchFilter("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-200 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
+            <CustomSelect
+              value={platformFilter}
+              onChange={(val) => setPlatformFilter(val as PlatformId | "all")}
+              options={platformOptions}
+              className="w-40 shrink-0"
+              buttonClassName="py-1.5 text-xs"
             />
           </div>
-
-          <CustomSelect
-            value={platformFilter}
-            onChange={(val) => setPlatformFilter(val as any)}
-            options={platformOptions}
-            buttonClassName="py-1.5 text-xs"
-          />
         </div>
-      </div>
 
-      {/* Post List */}
-      <div className="space-y-3">
+        {/* Data Table */}
         {filteredPosts.length === 0 ? (
-          <div className="signal-card rounded-3xl p-12 text-center space-y-3">
-            <FileText className="w-8 h-8 text-neutral-600 mx-auto" />
-            <div className="text-sm font-semibold text-neutral-400">
-              No posts found in this filter
+          <div className="p-12 text-center space-y-2.5">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] text-neutral-500">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div className="text-sm font-semibold text-neutral-200">
+              No posts match this filter
             </div>
             <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-              Create a new post in the composer or adjust your filter parameters above.
+              Create a new post in the composer or clear your current filters.
             </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#f0ece6]/[0.12] bg-[var(--surface-sunken)] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
-          filteredPosts.map((post) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="group p-4 sm:p-5 rounded-2xl bg-neutral-900/70 hover:bg-neutral-900 border border-neutral-800 hover:border-neutral-700 transition-all shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
-              {/* Post Details */}
-              <div className="space-y-2 flex-1 min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span
-                    className={`text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-full border ${
-                      post.status === "scheduled"
-                        ? "bg-sky-500/10 text-sky-400 border-sky-500/20"
-                        : post.status === "published"
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                          : post.status === "draft"
-                            ? "bg-neutral-800 text-neutral-400 border-neutral-700"
-                            : "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                    }`}
-                  >
-                    {post.status}
-                  </span>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/70 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">
+                  <th className="py-2.5 pl-5 pr-4">Post</th>
+                  <th className="py-2.5 px-4 w-[130px]">Status</th>
+                  <th className="py-2.5 px-4 w-[180px]">Channels</th>
+                  <th className="py-2.5 px-4 w-[150px]">Schedule</th>
+                  <th className="py-2.5 pl-4 pr-5 w-[170px] text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f0ece6]/[0.06]">
+                {filteredPosts.map((post) => {
+                  const visiblePlatforms = post.targetPlatforms.slice(0, 4);
+                  const overflowCount = post.targetPlatforms.length - visiblePlatforms.length;
 
-                  {post.scheduledFor && (
-                    <span className="text-[11px] font-mono text-neutral-400 flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-sky-400" />
-                      {new Date(post.scheduledFor).toLocaleString()}
-                    </span>
-                  )}
-                </div>
+                  return (
+                    <tr
+                      key={post.id}
+                      onClick={() => openContextualPanel("post_details", post)}
+                      className="group transition-colors hover:bg-[var(--surface-elevated)]/55 cursor-pointer"
+                    >
+                      {/* Post Thumbnail, Title & Excerpt */}
+                      <td className="py-3 pl-5 pr-4 max-w-[460px]">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <PostThumbnail post={post} />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[13px] font-semibold text-neutral-100 group-hover:text-white">
+                              {post.title}
+                            </div>
+                            <div className="mt-0.5 truncate text-xs text-neutral-400">
+                              {post.baseContent}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                <h3 className="font-display font-bold text-sm text-neutral-100 truncate">
-                  {post.title}
-                </h3>
+                      {/* Status */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <StatusBadge status={post.status} />
+                      </td>
 
-                <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
-                  {post.baseContent}
-                </p>
+                      {/* Channels */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1">
+                          {visiblePlatforms.map((pid) => (
+                            <span
+                              key={pid}
+                              title={getPlatformDisplayName(pid)}
+                              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] text-neutral-400 group-hover:text-neutral-200 transition-colors"
+                            >
+                              <PlatformIcon platformId={pid} className="w-3 h-3" />
+                            </span>
+                          ))}
+                          {overflowCount > 0 && (
+                            <span className="flex h-6 items-center justify-center rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-1.5 font-mono text-[10px] text-neutral-400 signal-tabular">
+                              +{overflowCount}
+                            </span>
+                          )}
+                        </div>
+                      </td>
 
-                {/* Platforms */}
-                <div className="flex items-center gap-1.5 pt-1 flex-wrap">
-                  {post.targetPlatforms.map((pid) => {
-                    const brand = getPlatformBrandColor(pid);
-                    return (
-                      <span
-                        key={pid}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] ${brand.bg} ${brand.border} ${brand.text}`}
-                      >
-                        <PlatformIcon platformId={pid} className="w-3.5 h-3.5" />
-                        <span className="capitalize">{getPlatformDisplayName(pid)}</span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
+                      {/* Schedule */}
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-neutral-400 signal-tabular">
+                        {formatSchedule(post.scheduledFor)}
+                      </td>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-neutral-800">
-                <button
-                  type="button"
-                  onClick={() => openContextualPanel("post_preview", post)}
-                  className="px-3 py-1.5 rounded-xl bg-neutral-950 border border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-neutral-100 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5 text-neutral-400" />
-                  <span>Preview</span>
-                </button>
+                      {/* Actions */}
+                      <td className="py-3.5 pl-4 pr-5 whitespace-nowrap text-right">
+                        <div
+                          className="inline-flex items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openContextualPanel("post_preview", post)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-sunken)] px-2.5 py-1 text-[11px] font-medium text-neutral-300 transition-colors hover:border-[#f0ece6]/[0.22] hover:text-neutral-100 cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3 text-neutral-400" />
+                            Preview
+                          </button>
 
-                <button
-                  type="button"
-                  onClick={() => openContextualPanel("post_details", post)}
-                  className="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <span>Inspect</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-                </button>
-              </div>
-            </motion.div>
-          ))
+                          <button
+                            type="button"
+                            onClick={() => openContextualPanel("post_details", post)}
+                            className="inline-flex items-center gap-0.5 rounded-md border border-[#f0ece6]/[0.1] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-neutral-200 transition-colors hover:border-[#f0ece6]/[0.24] hover:text-neutral-100 cursor-pointer"
+                          >
+                            Inspect
+                            <ChevronRight className="w-3 h-3 text-neutral-400" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
+
+        {/* Table Footer */}
+        <div className="px-5 py-2.5 border-t border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)]/50 flex items-center justify-between text-[11px] font-mono text-neutral-500">
+          <span className="signal-tabular">
+            Showing {filteredPosts.length} of {posts.length}{" "}
+            {posts.length === 1 ? "post" : "posts"}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-neutral-400 hover:text-neutral-100 transition-colors cursor-pointer"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

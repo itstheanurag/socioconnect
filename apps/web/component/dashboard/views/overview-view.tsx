@@ -16,7 +16,7 @@ import {
 import { motion } from "motion/react";
 import { useAuth } from "@/context/auth-context";
 import { useDashboard } from "@/component/dashboard/context/dashboard-context";
-import { PlatformIcon, getPlatformBrandColor } from "@/component/dashboard/ui/platform-icon";
+import { PlatformIcon } from "@/component/dashboard/ui/platform-icon";
 import { PlatformId } from "@/component/dashboard/types";
 
 export function OverviewView() {
@@ -34,62 +34,58 @@ export function OverviewView() {
   const publishedPosts = posts.filter((p) => p.status === "published");
   const connectedConnectors = connectors.filter((c) => c.status === "connected");
 
-  // Platform activity statistics
+  // Platform activity statistics — restrained monochrome tonal hierarchy
   const platformActivity: {
     platformId: PlatformId;
     name: string;
     publishedCount: number;
     activityPercent: number;
-    color: string;
   }[] = [
-    {
-      platformId: "instagram",
-      name: "Instagram",
-      publishedCount: 48,
-      activityPercent: 88,
-      color: "bg-pink-500",
-    },
     {
       platformId: "twitter",
       name: "X (Twitter)",
       publishedCount: 64,
       activityPercent: 94,
-      color: "bg-neutral-300",
     },
     {
-      platformId: "linkedin",
-      name: "LinkedIn",
-      publishedCount: 32,
-      activityPercent: 72,
-      color: "bg-sky-500",
-    },
-    {
-      platformId: "reddit",
-      name: "Reddit",
-      publishedCount: 28,
-      activityPercent: 65,
-      color: "bg-orange-500",
+      platformId: "instagram",
+      name: "Instagram",
+      publishedCount: 48,
+      activityPercent: 88,
     },
     {
       platformId: "telegram",
       name: "Telegram",
       publishedCount: 52,
       activityPercent: 82,
-      color: "bg-cyan-500",
+    },
+    {
+      platformId: "linkedin",
+      name: "LinkedIn",
+      publishedCount: 32,
+      activityPercent: 72,
+    },
+    {
+      platformId: "reddit",
+      name: "Reddit",
+      publishedCount: 28,
+      activityPercent: 65,
     },
     {
       platformId: "threads",
       name: "Threads",
       publishedCount: 19,
       activityPercent: 44,
-      color: "bg-neutral-400",
     },
   ];
 
+  const todayPosts = scheduledPosts.slice(0, 2);
+  const tomorrowPosts = scheduledPosts.slice(2, 4);
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
-      {/* Welcome Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-neutral-800">
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Editorial Welcome Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#f0ece6]/[0.08]">
         <div className="flex items-center gap-4">
           {userAvatar && !avatarErr ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -98,24 +94,27 @@ export function OverviewView() {
               alt={userName}
               referrerPolicy="no-referrer"
               onError={() => setAvatarErr(true)}
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover ring-2 ring-rose-500/30 shadow-xl shrink-0"
+              className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl object-cover border border-[#f0ece6]/[0.14] shrink-0"
             />
           ) : (
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-linear-to-tr from-rose-500 to-red-600 text-neutral-100 flex items-center justify-center font-display text-2xl font-bold ring-2 ring-rose-500/30 shadow-xl shrink-0">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-red-600 text-neutral-100 flex items-center justify-center font-display text-xl font-bold border border-red-400/25 shrink-0">
               {userInitial}
             </div>
           )}
 
           <div>
-            <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-              <span className="signal-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Live broadcast desk
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#f0ece6]/[0.1] bg-[var(--surface-card)] px-3 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-neutral-400">
+                Live broadcast desk
+              </span>
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-neutral-100 sm:text-4xl">
-              Good morning, {userName}
+            <h1 className="font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-neutral-100 sm:text-4xl">
+              Good morning,{" "}
+              <span className="font-serif italic font-normal text-neutral-300">{userName}.</span>
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400">
-              Here&apos;s what&apos;s happening across your connected social network.
+            <p className="mt-1 text-xs sm:text-sm font-light text-neutral-400">
+              Here&apos;s what&apos;s queued and active across your connected social network.
             </p>
           </div>
         </div>
@@ -124,7 +123,7 @@ export function OverviewView() {
           <button
             type="button"
             onClick={() => navigateToCompose()}
-            className="flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-[11px] font-semibold text-[#1b0b08] shadow-lg shadow-rose-500/20 transition-all hover:bg-rose-400 cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-neutral-100 transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-red-500 active:scale-[0.97] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Post</span>
@@ -132,286 +131,361 @@ export function OverviewView() {
         </div>
       </div>
 
-      {/* Primary KPI Metrics Cards */}
+      {/* Primary KPI Metric Cards — restrained monochrome instruments */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <motion.div
+        <motion.button
+          type="button"
           whileHover={{ y: -2 }}
-          className="signal-card rounded-2xl p-5 space-y-3 relative overflow-hidden group"
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          onClick={() => setCurrentSection("calendar")}
+          className="signal-card rounded-xl overflow-hidden text-left flex flex-col justify-between group cursor-pointer"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-400">Scheduled Queue</span>
-            <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
-              <Calendar className="w-4 h-4" />
+          <div className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                Scheduled Queue
+              </span>
+              <span className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] flex items-center justify-center text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                <Calendar className="w-4 h-4" />
+              </span>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between">
-            <span className="signal-tabular font-display text-3xl font-bold text-neutral-100">
-              {scheduledPosts.length}
-            </span>
-            <span className="text-[11px] font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full">
-              Next in 2h
-            </span>
-          </div>
-          <p className="text-[11px] text-neutral-400">Across 6 destinations</p>
-        </motion.div>
 
-        <motion.div
-          whileHover={{ y: -2 }}
-          className="signal-card rounded-2xl p-5 space-y-3 relative overflow-hidden group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-400">Published Content</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="signal-tabular font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-neutral-100">
+                {scheduledPosts.length}
+              </span>
+              <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-300">
+                Next in 2h
+              </span>
             </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="signal-tabular font-display text-3xl font-bold text-neutral-100">
-              {publishedPosts.length > 0 ? publishedPosts.length : 138}
-            </span>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3" /> +14%
-            </span>
-          </div>
-          <p className="text-[11px] text-neutral-400">99.8% dispatch success</p>
-        </motion.div>
 
-        <motion.div
-          whileHover={{ y: -2 }}
-          className="signal-card rounded-2xl p-5 space-y-3 relative overflow-hidden group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-400">Connected Accounts</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-              <Radio className="w-4 h-4" />
-            </div>
+          <div className="px-5 py-2.5 border-t border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/55 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-neutral-500 truncate">Across 6 destinations</span>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="signal-tabular font-display text-3xl font-bold text-neutral-100">
-              {connectedConnectors.length}
-            </span>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              All Synced
-            </span>
-          </div>
-          <p className="text-[11px] text-neutral-400">Tokens valid &amp; active</p>
-        </motion.div>
+        </motion.button>
 
-        <motion.div
+        <motion.button
+          type="button"
           whileHover={{ y: -2 }}
-          className="signal-card rounded-2xl p-5 space-y-3 relative overflow-hidden group"
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          onClick={() => setCurrentSection("posts")}
+          className="signal-card rounded-xl overflow-hidden text-left flex flex-col justify-between group cursor-pointer"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-400">Telegram Bots</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
-              <Bot className="w-4 h-4" />
+          <div className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                Published Content
+              </span>
+              <span className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] flex items-center justify-center text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="signal-tabular font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-neutral-100">
+                {publishedPosts.length > 0 ? publishedPosts.length : 138}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-200">
+                <TrendingUp className="w-3 h-3 text-emerald-400" />
+                +14%
+              </span>
             </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="signal-tabular font-display text-3xl font-bold text-neutral-100">
-              {bots.length} active
-            </span>
-            <span className="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full">
-              Webhooks OK
-            </span>
+
+          <div className="px-5 py-2.5 border-t border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/55 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-neutral-500 truncate">99.8% dispatch success</span>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-          <p className="text-[11px] text-neutral-400">18 queued broadcasts</p>
-        </motion.div>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          onClick={() => setCurrentSection("connectors")}
+          className="signal-card rounded-xl overflow-hidden text-left flex flex-col justify-between group cursor-pointer"
+        >
+          <div className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                Connected Accounts
+              </span>
+              <span className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] flex items-center justify-center text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                <Radio className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="signal-tabular font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-neutral-100">
+                {connectedConnectors.length}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Synced
+              </span>
+            </div>
+          </div>
+
+          <div className="px-5 py-2.5 border-t border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/55 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-neutral-500 truncate">Tokens valid &amp; active</span>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          onClick={() => setCurrentSection("bots")}
+          className="signal-card rounded-xl overflow-hidden text-left flex flex-col justify-between group cursor-pointer"
+        >
+          <div className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                Telegram Bots
+              </span>
+              <span className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] flex items-center justify-center text-neutral-400 group-hover:text-neutral-200 transition-colors">
+                <Bot className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="signal-tabular font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-neutral-100">
+                {bots.length}{" "}
+                <span className="font-serif italic font-normal text-xl text-neutral-400">
+                  active
+                </span>
+              </span>
+              <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-300">
+                Webhooks OK
+              </span>
+            </div>
+          </div>
+
+          <div className="px-5 py-2.5 border-t border-[#f0ece6]/[0.07] bg-[var(--surface-sunken)]/55 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-neutral-500 truncate">18 queued broadcasts</span>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        </motion.button>
       </div>
 
-      {/* Two-Column Core Layout: Upcoming Feed + Platform Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (7 cols): Upcoming Scheduled Posts */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-rose-400" />
-              <h2 className="font-display text-base font-semibold text-neutral-100">
+      {/* Two-Column Core Layout: Upcoming Queue Card + Platform Activity Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left Column (7 cols): Upcoming Queue Card */}
+        <section className="lg:col-span-7 signal-card rounded-xl overflow-hidden flex flex-col">
+          {/* Card Header */}
+          <div className="px-5 py-4 border-b border-[#f0ece6]/[0.08] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] text-neutral-300">
+                <Clock className="w-3.5 h-3.5" />
+              </span>
+              <h2 className="font-display text-sm font-semibold tracking-tight text-neutral-100">
                 Upcoming Queue
               </h2>
+              <span className="rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-0.5 font-mono text-[10px] text-neutral-400 signal-tabular">
+                {scheduledPosts.length} scheduled
+              </span>
             </div>
+
             <button
               type="button"
               onClick={() => setCurrentSection("calendar")}
-              className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 flex items-center gap-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-400 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-100 cursor-pointer"
             >
-              <span>View Full Calendar</span>
+              <span>Full Calendar</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="signal-card rounded-3xl p-5 space-y-4">
-            {/* Today Group */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-rose-300 font-semibold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                <span>Today</span>
-              </div>
+          {/* Today Group */}
+          <div className="flex-1 flex flex-col">
+            <div className="px-5 py-2 bg-[var(--surface-sunken)]/70 border-b border-[#f0ece6]/[0.06] flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-300 flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-neutral-200" />
+                Today
+              </span>
+              <span className="font-mono text-[10px] text-neutral-500 signal-tabular">
+                {todayPosts.length} {todayPosts.length === 1 ? "post" : "posts"}
+              </span>
+            </div>
 
-              {scheduledPosts.slice(0, 2).map((post) => (
-                <div
+            <div className="divide-y divide-[#f0ece6]/[0.07]">
+              {todayPosts.map((post) => (
+                <button
                   key={post.id}
+                  type="button"
                   onClick={() => openContextualPanel("post_preview", post)}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-neutral-950/40 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer"
+                  className="group w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-150 hover:bg-[var(--surface-elevated)]/55 cursor-pointer"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-neutral-400 bg-neutral-800 px-2 py-0.5 rounded-md">
-                        {post.scheduledFor
-                          ? new Date(post.scheduledFor).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })
-                          : "10:30"}
-                      </span>
-                      <h4 className="text-xs font-bold text-neutral-100 group-hover:text-rose-300 transition-colors">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span className="signal-tabular shrink-0 mt-0.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-1 font-mono text-[11px] font-medium text-neutral-200">
+                      {post.scheduledFor
+                        ? new Date(post.scheduledFor).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "10:30"}
+                    </span>
+                    <div className="min-w-0 space-y-1">
+                      <h4 className="truncate text-[13px] font-semibold text-neutral-100 group-hover:text-white transition-colors">
                         {post.title}
                       </h4>
+                      <p className="text-xs text-neutral-400 line-clamp-1">{post.baseContent}</p>
                     </div>
-                    <p className="text-[11px] text-neutral-400 line-clamp-1">{post.baseContent}</p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0 pl-14 sm:pl-0">
                     <div className="flex items-center gap-1">
-                      {post.targetPlatforms.map((p) => {
-                        const brand = getPlatformBrandColor(p);
-                        return (
-                          <div
-                            key={p}
-                            className={`p-1.5 rounded-lg border ${brand.bg} ${brand.border} ${brand.text}`}
-                            title={p}
-                          >
-                            <PlatformIcon platformId={p} className="w-3 h-3" />
-                          </div>
-                        );
-                      })}
+                      {post.targetPlatforms.map((p) => (
+                        <div
+                          key={p}
+                          className="p-1.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] text-neutral-400 group-hover:text-neutral-200 transition-colors"
+                          title={p}
+                        >
+                          <PlatformIcon platformId={p} className="w-3 h-3" />
+                        </div>
+                      ))}
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-200 transition-colors" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
-                </div>
+                </button>
               ))}
             </div>
 
             {/* Tomorrow Group */}
-            <div className="space-y-2 pt-2 border-t border-neutral-800">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-400 font-semibold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" />
-                <span>Tomorrow</span>
-              </div>
+            <div className="px-5 py-2 bg-[var(--surface-sunken)]/70 border-y border-[#f0ece6]/[0.06] flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-neutral-600" />
+                Tomorrow
+              </span>
+              <span className="font-mono text-[10px] text-neutral-500 signal-tabular">
+                {tomorrowPosts.length} {tomorrowPosts.length === 1 ? "post" : "posts"}
+              </span>
+            </div>
 
-              {scheduledPosts.slice(2, 4).map((post) => (
-                <div
+            <div className="divide-y divide-[#f0ece6]/[0.07]">
+              {tomorrowPosts.map((post) => (
+                <button
                   key={post.id}
+                  type="button"
                   onClick={() => openContextualPanel("post_preview", post)}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-neutral-950/40 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer"
+                  className="group w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-150 hover:bg-[var(--surface-elevated)]/55 cursor-pointer"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-neutral-400 bg-neutral-800 px-2 py-0.5 rounded-md">
-                        {post.scheduledFor
-                          ? new Date(post.scheduledFor).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })
-                          : "09:00"}
-                      </span>
-                      <h4 className="text-xs font-bold text-neutral-100 group-hover:text-rose-300 transition-colors">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span className="signal-tabular shrink-0 mt-0.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] px-2 py-1 font-mono text-[11px] font-medium text-neutral-400">
+                      {post.scheduledFor
+                        ? new Date(post.scheduledFor).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "09:00"}
+                    </span>
+                    <div className="min-w-0 space-y-1">
+                      <h4 className="truncate text-[13px] font-semibold text-neutral-100 group-hover:text-white transition-colors">
                         {post.title}
                       </h4>
+                      <p className="text-xs text-neutral-400 line-clamp-1">{post.baseContent}</p>
                     </div>
-                    <p className="text-[11px] text-neutral-400 line-clamp-1">{post.baseContent}</p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0 pl-14 sm:pl-0">
                     <div className="flex items-center gap-1">
-                      {post.targetPlatforms.map((p) => {
-                        const brand = getPlatformBrandColor(p);
-                        return (
-                          <div
-                            key={p}
-                            className={`p-1.5 rounded-lg border ${brand.bg} ${brand.border} ${brand.text}`}
-                            title={p}
-                          >
-                            <PlatformIcon platformId={p} className="w-3 h-3" />
-                          </div>
-                        );
-                      })}
+                      {post.targetPlatforms.map((p) => (
+                        <div
+                          key={p}
+                          className="p-1.5 rounded-md border border-[#f0ece6]/[0.09] bg-[var(--surface-sunken)] text-neutral-400 group-hover:text-neutral-200 transition-colors"
+                          title={p}
+                        >
+                          <PlatformIcon platformId={p} className="w-3 h-3" />
+                        </div>
+                      ))}
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-200 transition-colors" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 transition-[color,transform] duration-150 group-hover:text-neutral-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Right Column (5 cols): Platform Activity Breakdown */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-sky-400" />
-              <h2 className="font-display text-base font-semibold text-neutral-100">
-                Platform Activity
-              </h2>
+        {/* Right Column (5 cols): Platform Activity Card */}
+        <section className="lg:col-span-5 signal-card rounded-xl overflow-hidden flex flex-col justify-between">
+          <div>
+            {/* Card Header */}
+            <div className="px-5 py-4 border-b border-[#f0ece6]/[0.08] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--surface-elevated)] border border-[#f0ece6]/[0.08] text-neutral-300">
+                  <Layers className="w-3.5 h-3.5" />
+                </span>
+                <h2 className="font-display text-sm font-semibold tracking-tight text-neutral-100">
+                  Platform Activity
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentSection("connectors")}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-400 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-100 cursor-pointer"
+              >
+                <span>Manage ({connectors.length})</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setCurrentSection("connectors")}
-              className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
-            >
-              Manage ({connectors.length})
-            </button>
-          </div>
 
-          <div className="signal-card rounded-3xl p-5 space-y-4">
-            <div className="space-y-3.5">
-              {platformActivity.map((plat) => (
-                <div key={plat.platformId} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <PlatformIcon
-                        platformId={plat.platformId}
-                        className="w-3.5 h-3.5 text-neutral-100"
-                      />
-                      <span className="font-semibold text-neutral-200">{plat.name}</span>
+            {/* Platform Rows — unified monochrome tonal bars */}
+            <div className="px-5 py-4 space-y-4">
+              {platformActivity.map((plat, index) => (
+                <div key={plat.platformId} className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)] text-neutral-300">
+                        <PlatformIcon platformId={plat.platformId} className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="truncate font-medium text-neutral-200">{plat.name}</span>
                     </div>
-                    <span className="font-mono text-neutral-400 text-[11px]">
-                      {plat.publishedCount} posts ({plat.activityPercent}%)
-                    </span>
+                    <div className="shrink-0 flex items-baseline gap-2 font-mono text-[11px] signal-tabular">
+                      <span className="text-neutral-500">{plat.publishedCount} posts</span>
+                      <span className="w-8 text-right font-medium text-neutral-200">
+                        {plat.activityPercent}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+                  <div className="w-full h-1 rounded-full bg-[#f0ece6]/[0.07] overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${plat.color} transition-all duration-500`}
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        index === 0 ? "bg-[#ede9e3]/85" : "bg-[#ede9e3]/40"
+                      }`}
                       style={{ width: `${plat.activityPercent}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* Quick Automation Highlight Banner */}
-            <div className="pt-3 border-t border-neutral-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-neutral-100">3 Rules Active</div>
-                  <div className="text-[10px] text-neutral-400">
-                    Cross-posting to Reddit &amp; Telegram
-                  </div>
+          {/* Docked Automation Footer Strip */}
+          <div className="px-5 py-3.5 border-t border-[#f0ece6]/[0.08] bg-[var(--surface-sunken)]/55 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--surface-card)] border border-[#f0ece6]/[0.09] flex items-center justify-center text-neutral-300 shrink-0">
+                <Zap className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-neutral-100">3 Rules Active</div>
+                <div className="truncate text-[11px] text-neutral-500">
+                  Cross-posting to Reddit &amp; Telegram
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setCurrentSection("automations")}
-                className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[11px] font-semibold text-neutral-300 hover:text-neutral-100 border border-neutral-700 transition-colors cursor-pointer"
-              >
-                Configure
-              </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setCurrentSection("automations")}
+              className="shrink-0 rounded-lg border border-[#f0ece6]/[0.12] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-neutral-200 transition-[border-color,background-color,color,transform] duration-150 ease-[var(--ease-out)] hover:border-[#f0ece6]/[0.24] hover:bg-[var(--surface-elevated)] hover:text-neutral-100 active:scale-[0.97] cursor-pointer"
+            >
+              Configure
+            </button>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
