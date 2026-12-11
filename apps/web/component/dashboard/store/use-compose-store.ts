@@ -74,7 +74,7 @@ export interface ComposeState {
 }
 
 const DEFAULT_BASE_CONTENT =
-  "🚀 Introducing SocioConnect 2.0 — create content once, and Socioconnect intelligently adapts it to the platforms where it makes sense.\n\nExperience platform-aware formatting, autonomous Telegram bots, and unified scheduling.";
+  "Introducing SocioConnect 2.0 — create content once, and SocioConnect adapts it to the platforms where it makes sense.\n\nExperience platform-aware formatting, autonomous Telegram bots, and unified scheduling.";
 
 export const useComposeStore = create<ComposeState>((set) => ({
   title: "",
@@ -95,12 +95,12 @@ export const useComposeStore = create<ComposeState>((set) => ({
     },
     twitter: {
       enabled: false,
-      caption: "SocioConnect 2.0 is live! Publish everywhere without looking generic ⚡",
+      caption: "SocioConnect 2.0 is live. Publish everywhere without looking generic.",
     },
     telegram: {
       enabled: false,
       silentBroadcast: false,
-      caption: "🚨 **SocioConnect v2 Announcement**\nNew updates available in the repository.",
+      caption: "**SocioConnect v2 Announcement**\nNew updates available in the repository.",
     },
   },
   selectedCommunityIds: ["comm-1"],

@@ -910,7 +910,7 @@ export const INITIAL_POSTS: PostItem[] = [
     id: "post-101",
     title: "SocioConnect 2.0 Engine Launch Announcement",
     baseContent:
-      "🚀 Today we are thrilled to unveil SocioConnect 2.0 — create content once, and let our intelligent engine adapt it seamlessly to every platform dialect. Zero copy-paste awkwardness, native multi-image support, and autonomous Telegram bots.",
+      "Today we are unveiling SocioConnect 2.0 — create content once, and let our engine adapt it cleanly to every platform dialect. Zero copy-paste awkwardness, native multi-image support, and autonomous Telegram bots.",
     media: [
       {
         id: "m-1",
@@ -943,12 +943,12 @@ export const INITIAL_POSTS: PostItem[] = [
       twitter: {
         enabled: true,
         caption:
-          "🚀 SocioConnect 2.0 is live!\n\nCreate content once, and let our engine automatically adapt formatting, media aspect ratios, and character constraints across all networks.\n\n👇 Full breakdown below",
+          "SocioConnect 2.0 is live.\n\nCreate content once, and let our engine automatically adapt formatting, media aspect ratios, and character constraints across all networks.\n\nFull breakdown below:",
       },
       telegram: {
         enabled: true,
         caption:
-          "✨ *SocioConnect 2.0 Launch Event*\n\nEngine upgrade is now live for all developer workspaces. Read the full release doc: socioconnect.dev/v2",
+          "*SocioConnect 2.0 Launch Event*\n\nEngine upgrade is now live for all developer workspaces. Read the full release doc: socioconnect.dev/v2",
         silentBroadcast: false,
       },
     },
