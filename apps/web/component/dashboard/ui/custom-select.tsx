@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -17,6 +18,14 @@ interface CustomSelectProps {
   placeholder?: string;
   className?: string;
   buttonClassName?: string;
+  disabled?: boolean;
+}
+
+interface MenuCoords {
+  top: number;
+  left: number;
+  width: number;
+  openUpward: boolean;
 }
 
 export function CustomSelect({
@@ -26,90 +35,142 @@ export function CustomSelect({
   placeholder = "Select option...",
   className = "inline-block",
   buttonClassName = "",
+  disabled = false,
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [coords, setCoords] = useState<MenuCoords | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
+  const updateCoords = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const estimatedMenuHeight = Math.min(240, options.length * 36 + 12);
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < estimatedMenuHeight + 16 && rect.top > estimatedMenuHeight + 16;
+
+    setCoords({
+      top: openUpward ? rect.top - 6 : rect.bottom + 6,
+      left: rect.left,
+      width: Math.max(rect.width, 160),
+      openUpward,
+    });
+  }, [options.length]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    updateCoords();
+
+    const handleScrollOrResize = () => updateCoords();
+    window.addEventListener("resize", handleScrollOrResize);
+    window.addEventListener("scroll", handleScrollOrResize, true);
+    return () => {
+      window.removeEventListener("resize", handleScrollOrResize);
+      window.removeEventListener("scroll", handleScrollOrResize, true);
+    };
+  }, [isOpen, updateCoords]);
+
   // Close on outside click
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!menuRef.current || !menuRef.current.contains(target))
+      ) {
         setIsOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
   // Close on Escape
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
+      if (e.key === "Escape") setIsOpen(false);
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
+  const menu = (
+    <AnimatePresence>
+      {isOpen && coords && (
+        <motion.div
+          ref={menuRef}
+          initial={{ opacity: 0, y: coords.openUpward ? 4 : -4, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: coords.openUpward ? 4 : -4, scale: 0.98 }}
+          transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+          style={{
+            position: "fixed",
+            top: coords.top,
+            left: coords.left,
+            width: coords.width,
+            transform: coords.openUpward ? "translateY(-100%)" : undefined,
+          }}
+          className="z-[100] max-h-60 overflow-y-auto rounded-xl bg-[#1d1c1a]/98 backdrop-blur-xl border border-[#f0ece6]/[0.16] shadow-2xl p-1 space-y-0.5"
+        >
+          {options.map((option) => {
+            const isSelected = option.value === value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  onChange(option.value);
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer select-none ${
+                  isSelected
+                    ? "bg-[#2c2926] text-[#ede9e3] font-medium"
+                    : "text-[#a8a198] hover:bg-[#242220] hover:text-[#ede9e3]"
+                }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  {option.icon}
+                  <span className="truncate">{option.label}</span>
+                </span>
+                {isSelected && <Check className="w-3.5 h-3.5 text-[#ede9e3] shrink-0 ml-2" />}
+              </button>
+            );
+          })}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-medium text-neutral-200 hover:border-neutral-700 hover:text-neutral-100 transition-all cursor-pointer select-none focus:outline-hidden ${
-          isOpen ? "border-rose-500/50 ring-1 ring-rose-500/20" : ""
+        disabled={disabled}
+        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        className={`flex w-full items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--surface-sunken)] border border-[#f0ece6]/[0.1] text-xs font-medium text-neutral-200 hover:border-[#f0ece6]/[0.2] hover:text-neutral-100 transition-colors cursor-pointer select-none focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed ${
+          isOpen ? "border-[#f0ece6]/[0.28] bg-[var(--surface-elevated)]" : ""
         } ${buttonClassName}`}
       >
         <span className="flex items-center gap-2 truncate">
           {selectedOption?.icon}
-          {selectedOption ? selectedOption.label : placeholder}
+          <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 shrink-0 ${
+          className={`w-3.5 h-3.5 text-neutral-500 transition-transform duration-150 shrink-0 ${
             isOpen ? "rotate-180 text-neutral-200" : ""
           }`}
         />
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute z-50 mt-1.5 min-w-[160px] w-full max-h-60 overflow-y-auto rounded-2xl bg-neutral-900/95 backdrop-blur-xl border border-neutral-800 shadow-2xl p-1.5 space-y-0.5 scrollbar-thin"
-          >
-            {options.map((option) => {
-              const isSelected = option.value === value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => {
-                    onChange(option.value);
-                    setIsOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition-colors cursor-pointer select-none ${
-                    isSelected
-                      ? "bg-rose-500/15 text-rose-300 font-medium"
-                      : "text-neutral-300 hover:bg-neutral-800/80 hover:text-neutral-100"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 truncate">
-                    {option.icon}
-                    {option.label}
-                  </span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-rose-400 shrink-0 ml-2" />}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {typeof document !== "undefined" ? createPortal(menu, document.body) : null}
     </div>
   );
 }
