@@ -7,9 +7,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/context/auth-context";
 
 const NAV_LINKS: Array<{ name: string; href: string; sectionId?: string }> = [
-  { name: "Features", href: "#features", sectionId: "features" },
-  { name: "Platforms", href: "#platforms", sectionId: "platforms" },
-  { name: "Use Cases", href: "#use-cases", sectionId: "use-cases" },
+  { name: "Features", href: "/#features", sectionId: "features" },
+  { name: "Platforms", href: "/#platforms", sectionId: "platforms" },
+  { name: "Use Cases", href: "/#use-cases", sectionId: "use-cases" },
   { name: "Demo", href: "/demo" },
 ];
 
@@ -52,9 +52,7 @@ export default function Navbar() {
         setActiveLink(null);
       }
       const hero = document.getElementById("hero");
-      const passed = hero
-        ? hero.getBoundingClientRect().bottom <= 80
-        : window.scrollY > window.innerHeight - 100;
+      const passed = hero ? hero.getBoundingClientRect().bottom <= 80 : true;
       setScrolledPastHero(passed);
     };
 
